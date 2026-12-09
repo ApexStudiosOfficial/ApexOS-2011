@@ -27,8 +27,9 @@ enum { ROW_PROGRAM, ROW_FOLDER, ROW_HEADER, ROW_EMPTY, ROW_PINNED, ROW_SEP };   
 typedef struct { UCHAR Kind; UCHAR Indent; SHORT Index; RECT Rect; } SM_ROW;
 
 /* ApexOS 2011: Vista's right column */
-typedef enum { LK_USER, LK_DOCS, LK_PICS, LK_MUSIC, LK_GAMES, LK_SEP1, LK_SEARCHLK, LK_RECENT, LK_COMPUTER, LK_NETWORK, LK_CONNECT, LK_SEP2,
-               LK_CPANEL, LK_DEFPROG, LK_HELP, LK_COUNT } LINK;
+/* ApexOS 2011: Windows 7's right column */
+typedef enum { LK_USER, LK_DOCS, LK_PICS, LK_MUSIC, LK_SEP1, LK_GAMES, LK_COMPUTER, LK_SEP2,
+               LK_CPANEL, LK_DEVICES, LK_DEFPROG, LK_HELP, LK_COUNT } LINK;
 
 ULONG ShUserPictureIndex = 1;
 
@@ -237,11 +238,10 @@ static BOOLEAN Selectable(int i) { return i >= 0 && i < RowCount && (Rows[i].Kin
 
 /* ------------------------------------------------------------ the right column */
 static const struct { PCSTR Text; PAPXIMAGE *Icon; } Links[LK_COUNT] = {
-    { NULL, NULL }, { "Documents", &ShIcons.FDocuments }, { "Pictures", &ShIcons.FPictures }, { "Music", &ShIcons.FMusic }, { "Games", &ShIcons.Cards },
-    { NULL, NULL },
-    { "Search", &ShIcons.Folder }, { "Recent Items", &ShIcons.Folder }, { "Computer", &ShIcons.Pc }, { "Network", &ShIcons.Network },
-    { "Connect To", &ShIcons.Network }, { NULL, NULL },
-    { "Control Panel", &ShIcons.CPanel }, { "Default Programs", &ShIcons.CPanel }, { "Help and Support", &ShIcons.MbQuestion },
+    { NULL, NULL }, { "Documents", &ShIcons.FDocuments }, { "Pictures", &ShIcons.FPictures }, { "Music", &ShIcons.FMusic },
+    { NULL, NULL }, { "Games", &ShIcons.Cards }, { "Computer", &ShIcons.Pc }, { NULL, NULL },
+    { "Control Panel", &ShIcons.CPanel }, { "Devices and Printers", &ShIcons.Printer }, { "Default Programs", &ShIcons.CPanel },
+    { "Help and Support", &ShIcons.MbQuestion },
 };
 static BOOLEAN IsSep(int i) { return i == LK_SEP1 || i == LK_SEP2; }
 
@@ -272,9 +272,10 @@ static RECT LinkRect(RECT m, int i)
 
 static RECT SearchRect(RECT m) { if (ShStyle == STYLE_LUNA) return MakeRect(0, 0, 0, 0); RECT l = LeftPane(m); return MakeRect(l.left + 6, m.bottom - BOTTOM_H + 10, l.right - l.left - 12, 28); }
 /* Vista's footer: the power button, the lock and the arrow for the rest */
-static RECT ShutRect(RECT m) { RECT r = RightCol(m); return MakeRect(r.left + 8, m.bottom - BOTTOM_H + 10, 44, 28); }
-static RECT LockRect(RECT m) { RECT s = ShutRect(m); return MakeRect(s.right + 2, s.top, 44, 28); }
-static RECT ArrowRect(RECT m) { RECT s = LockRect(m); return MakeRect(s.right + 2, s.top, 24, 28); }
+/* ApexOS 2011: Windows 7's - a "Shut down" button and its arrow (no lock button) */
+static RECT ShutRect(RECT m) { RECT r = RightCol(m); return MakeRect(r.left + 10, m.bottom - BOTTOM_H + 11, 84, 26); }
+static RECT LockRect(RECT m) { UNREFERENCED_PARAMETER(m); return MakeRect(0, 0, 0, 0); }
+static RECT ArrowRect(RECT m) { RECT s = ShutRect(m); return MakeRect(s.right, s.top, 22, 26); }
 
 /* ------------------------------------------------------------ geometry for shell.c */
 static LONG StdWidth(VOID) { return MENU_W; }
@@ -503,7 +504,7 @@ static VOID StdPaint(PSURFACE s, RECT m, int Hot, int Pressed)
     RECT sr = SearchRect(m);
     if (sr.right > sr.left) {
     ShEditPaint(s, sr, &Search, TRUE, TRUE);
-    if (!Search.Len) FontDraw(s, Apxw.FontUi, sr.left + 8, sr.top + 19, "Start Search", RGB(128, 132, 140));
+    if (!Search.Len) FontDraw(s, Apxw.FontUi, sr.left + 8, sr.top + 19, "Search programs and files", RGB(128, 132, 140));
     /* a little magnifier */
     LONG gx = sr.right - 20, gy = sr.top + 8;
     GdiRoundFrame(s, MakeRect(gx, gy, 9, 9), 4, RGB(90, 100, 115));
@@ -531,31 +532,18 @@ static VOID StdPaint(PSURFACE s, RECT m, int Hot, int Pressed)
         } else FontDrawFit(s, f, r.left + 12, r.top + 18, text, RightText(hot), r.right - r.left - 16);
     }
 
-    /* Vista: a glossy power button (red), the lock (gold) and the arrow for the other choices */
-    static const struct { int Id; ULONG Top, Bottom; } btn[3] = { { SM_SHUTDOWN, RGB(236, 96, 72), RGB(176, 32, 16) },
-                                                               { SM_LOCKBTN, RGB(250, 206, 96), RGB(206, 140, 24) },
-                                                               { SM_ARROW, RGB(214, 222, 232), RGB(150, 162, 180) } };
-    for (int b = 0; b < 3; b++) {
-        RECT r = b == 0 ? ShutRect(m) : b == 1 ? LockRect(m) : ArrowRect(m);
-        BOOLEAN hot = Hot == btn[b].Id, down = Pressed == btn[b].Id;
-        ULONG t = btn[b].Top, bt = btn[b].Bottom;
-        if (hot) { t = ShMix(t, RGB(255, 255, 255), 60); bt = ShMix(bt, RGB(255, 255, 255), 40); }
+    /* Windows 7: a grey glass "Shut down" button and its arrow, joined */
+    for (int b = 0; b < 2; b++) {
+        RECT r = b == 0 ? ShutRect(m) : ArrowRect(m);
+        int id = b == 0 ? SM_SHUTDOWN : SM_ARROW;
+        BOOLEAN hot = Hot == id, down = Pressed == id;
+        ULONG t = hot ? RGB(250, 200, 170) : RGB(232, 236, 242), bt = hot ? RGB(220, 110, 70) : RGB(170, 180, 196);
         if (down) { ULONG x = t; t = bt; bt = x; }
-        GdiRoundRect(s, r, 4, t, bt);
-        GdiFillRect(s, MakeRect(r.left + 3, r.top + 2, r.right - r.left - 6, (r.bottom - r.top) / 2 - 2), ARGB(70, 255, 255, 255));   /* the gloss */
-        GdiRoundFrame(s, r, 4, ARGB(160, 40, 40, 50));
-        LONG cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
-        if (b == 0) {                                       /* the power symbol */
-            GdiRoundFrame(s, MakeRect(cx - 6, cy - 5, 12, 12), 6, RGB(255, 255, 255));
-            GdiRoundFrame(s, MakeRect(cx - 5, cy - 4, 10, 10), 5, RGB(255, 255, 255));
-            GdiFillRect(s, MakeRect(cx - 2, cy - 8, 4, 5), ShMix(t, bt, 128));
-            GdiFillRect(s, MakeRect(cx - 1, cy - 8, 2, 8), RGB(255, 255, 255));
-        } else if (b == 1) {                                /* a padlock */
-            GdiRoundFrame(s, MakeRect(cx - 4, cy - 8, 8, 9), 4, RGB(255, 255, 255));
-            GdiRoundFrame(s, MakeRect(cx - 3, cy - 7, 6, 8), 3, RGB(255, 255, 255));
-            GdiRoundRect(s, MakeRect(cx - 6, cy - 2, 12, 9), 2, RGB(255, 255, 255), RGB(236, 236, 236));
-            GdiFillRect(s, MakeRect(cx - 1, cy + 1, 2, 3), bt);
-        } else DrawArrowRight(s, cx - 3, cy - 4, RGB(30, 30, 30));
+        GdiRoundRect(s, r, 3, t, bt);
+        GdiFillRect(s, MakeRect(r.left + 2, r.top + 2, r.right - r.left - 4, (r.bottom - r.top) / 2 - 2), ARGB(90, 255, 255, 255));
+        GdiRoundFrame(s, r, 3, ARGB(180, 40, 44, 56));
+        if (b == 0) FontDraw(s, Apxw.FontUi, r.left + (r.right - r.left - FontMeasure(Apxw.FontUi, "Shut down")) / 2, r.top + 18, "Shut down", RGB(20, 24, 30));
+        else DrawArrowRight(s, (r.left + r.right) / 2 - 3, (r.top + r.bottom) / 2 - 4, RGB(30, 30, 30));
     }
 }
 
@@ -670,18 +658,16 @@ static BOOLEAN StdClick(RECT m, int Id)
         case LK_PICS: SmOpenUserFolder(L"Pictures"); break;
         case LK_MUSIC: SmOpenUserFolder(L"Music"); break;
         case LK_COMPUTER: ShLaunchProgram(ShFindProgram("explorer.exe")); break;
-        case LK_NETWORK: case LK_CONNECT: ShLaunch("ncpa.cpl"); break;
+        case LK_DEVICES: ShOpenWindow(&PrintersWindow); ShBringToFront(&PrintersWindow); break;
         case LK_CPANEL: ShLaunchProgram(ShFindProgram("control.exe")); break;
         case LK_DEFPROG: ShLaunch("appwiz.cpl"); break;
         case LK_HELP: ShLaunch("helpctr.exe"); break;
-        case LK_SEARCHLK: ShOpenWindow(&SearchCompWindow); ShBringToFront(&SearchCompWindow); break;
         case LK_GAMES:                                   /* All Programs, opened at Games */
             AllPrograms = TRUE;
             Expanded[PC_GAMES] = TRUE;
             Top = 0;
             ShInvalidate(m);
             break;
-        case LK_RECENT: SmOpenUserFolder(L"Documents"); break;          /* (what you opened lately: your documents) */
         }
         return TRUE;
     }

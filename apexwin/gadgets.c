@@ -16,8 +16,8 @@ enum { GD_CLOCK, GD_CPU, GD_CALENDAR, GD_SLIDES, GD_COUNT };
 PCSTR const ShGadgetNames[GD_COUNT] = { "Clock", "CPU Meter", "Calendar", "Slide Show" };
 static const LONG GW[GD_COUNT] = { 130, 160, 130, 170 }, GH[GD_COUNT] = { 130, 104, 130, 128 };
 
-ULONG ShGadgetsShown = 1 | 4 | 8;     /* a bit per gadget (ApexOS 2011: the Clock, Calendar and Slide Show to start, as Vista's Sidebar) */
-BOOLEAN ShSidebar = TRUE;             /* ApexOS 2011: Vista's Sidebar, the glass column down the right that holds the gadgets */
+ULONG ShGadgetsShown = 0;             /* a bit per gadget (ApexOS 2011: none to start - add them from the desktop menu) */
+BOOLEAN ShSidebar = FALSE;            /* ApexOS 2011: no Sidebar any more - the gadgets sit on the desktop by themselves */
 #define SIDEBAR_W 170
 LONG ShGadgetX[GD_COUNT], ShGadgetY[GD_COUNT];   /* 0,0: not placed yet */
 static ULONG CpuPct, MemPct;
@@ -26,7 +26,7 @@ static ULONG SlideIndex;
 static ULONGLONG SlideAt;
 static int HotGadget = -1;
 
-static BOOLEAN Active(VOID) { return ShStyle == STYLE_AERO && (ShGadgetsShown || ShSidebar); }
+static BOOLEAN Active(VOID) { return ShStyle == STYLE_AERO && ShGadgetsShown; }
 
 /* the Sidebar's column: the right of the work area */
 RECT ShSidebarRect(VOID)
@@ -37,7 +37,7 @@ RECT ShSidebarRect(VOID)
 
 RECT ShGadgetRect(int g)
 {
-    if (!ShGadgetX[g] && !ShGadgetY[g] && ShSidebar && ShStyle == STYLE_AERO) {   /* in the Sidebar, in order */
+    if (FALSE) {   /* in the Sidebar, in order */
         RECT sb = ShSidebarRect();
         LONG y = sb.top + 40;
         for (int i = 0; i < g; i++) if (ShGadgetsShown & (1u << i)) y += GH[i] + 12;
@@ -226,7 +226,7 @@ static VOID PaintSlides(PSURFACE s, RECT r)
 VOID ShGadgetsPaint(PSURFACE s)
 {
     if (!Active()) return;
-    if (ShSidebar) {                                 /* Vista's Sidebar: a dark glass column, the + to add gadgets at its top */
+    if (FALSE) {                                     /* (Vista's Sidebar, gone in ApexOS 2011): a dark glass column, the + to add gadgets at its top */
         RECT sb = ShSidebarRect(), x;
         if (IntersectRect(&x, &sb, &s->Clip)) {
             BOOLEAN basic = ShThemes[ShSettings.Theme].Basic;

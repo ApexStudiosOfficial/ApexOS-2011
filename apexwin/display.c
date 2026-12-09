@@ -436,7 +436,7 @@ static VOID Paint(PSHWINDOW w, PSURFACE s, RECT c)
         DrawScreenPreview(s, scr);
         ThemeSample(s, scr, ShSettings.Theme);
         FontDraw(s, Apxw.FontUi, p.left + 12, p.top + 206, "Windows and buttons:", BLACK);
-        Cl99Combo(s, WinStyleRect(c), "Windows XP style", TRUE);
+        Cl99Combo(s, WinStyleRect(c), "ApexOS style", TRUE);
         FontDraw(s, Apxw.FontUi, p.left + 12, p.top + 256, "Color scheme:", BLACK);
         Cl99Combo(s, XpSchemeRect(c), !strcmp(ShThemes[ShSettings.Theme].Name, "Blue") ? "Default (blue)" : ShThemes[ShSettings.Theme].Name, TRUE);
         Cl99CheckLabel(s, p.left + 12, p.top + 304, "Use ClearType to smooth the edges of screen fonts", Apxw.ClearType, TRUE);
@@ -464,7 +464,7 @@ static VOID Paint(PSHWINDOW w, PSURFACE s, RECT c)
         }
         /* back to XP's look */
         RECT ws = MakeRect(p.left + 12, p.bottom - 30, 220, 21);
-        Cl99Button(s, ws, "Windows XP style...", w->Pressed == DS_WINSTYLE, FALSE, TRUE);
+        Cl99Button(s, ws, "ApexOS style...", w->Pressed == DS_WINSTYLE, FALSE, TRUE);
         break;
     }
     case P_SETTINGS: {
@@ -746,7 +746,7 @@ static VOID Click(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
     } else if (id == DS_WINSTYLE) {
         if (ShStyle != STYLE_LUNA) { ShApplyThemeEx(FirstTheme(TRUE)); }
         else {
-            m[0] = (SH_MENU_ITEM){ "Windows XP style", CMD_WINSTYLE, FALSE, TRUE, .Radio = TRUE };
+            m[0] = (SH_MENU_ITEM){ "ApexOS style", CMD_WINSTYLE, FALSE, TRUE, .Radio = TRUE };
             m[1] = (SH_MENU_ITEM){ "Windows Classic style", CMD_WINSTYLE + 1, FALSE, FALSE, .Radio = TRUE };
             Combo(w, m, 2, WinStyleRect(c));
         }

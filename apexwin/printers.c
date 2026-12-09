@@ -16,8 +16,61 @@ SHWINDOW PrintersWindow, PrintDlgWindow;
 enum { PR_ROW = EL_FIRST, PR_ADD = EL_FIRST + 16, PR_DEFAULT, PR_TEST, PR_REMOVE };
 static ULONG Sel;
 
-static RECT RowRect(RECT c, ULONG i) { return MakeRect(c.left + 16, c.top + 76 + (LONG)i * 54, c.right - c.left - 32, 50); }
-static RECT BtnRect(RECT c, int i) { return MakeRect(c.left + 16 + i * 150, c.top + 36, 142, 28); }
+/* ApexOS 2011: Devices and Printers - a command bar, the devices plugged into this computer, then the printers */
+#define DEV_TOP 44
+#define PRN_TOP (DEV_TOP + 136)
+static RECT RowRect(RECT c, ULONG i) { return MakeRect(c.left + 16, c.top + PRN_TOP + 30 + (LONG)i * 54, c.right - c.left - 32, 50); }
+static RECT BtnRect(RECT c, int i) { return MakeRect(c.left + 8 + i * 128, c.top + 6, 122, 26); }
+
+/* the devices: drawn by ApexOS, not detected one by one - every computer it runs on has these */
+static VOID DeviceIcon(PSURFACE s, LONG x, LONG y, int Kind)
+{
+    ULONG dark = RGB(52, 58, 70), mid = RGB(110, 118, 132), glass = RGB(70, 140, 210);
+    switch (Kind) {
+    case 0:     /* the computer: a tower beside a screen */
+        GdiRoundRect(s, MakeRect(x + 2, y + 4, 34, 26), 3, dark, dark);
+        GdiGradientRect(s, MakeRect(x + 5, y + 7, 28, 20), RGB(120, 190, 240), glass);
+        GdiFillRect(s, MakeRect(x + 15, y + 30, 8, 5), mid);
+        GdiFillRect(s, MakeRect(x + 9, y + 35, 20, 3), dark);
+        GdiRoundRect(s, MakeRect(x + 40, y + 2, 14, 36), 2, dark, mid);
+        GdiFillRect(s, MakeRect(x + 43, y + 7, 8, 2), RGB(140, 150, 160));
+        GdiFillRect(s, MakeRect(x + 46, y + 30, 2, 2), RGB(80, 220, 120));
+        break;
+    case 1:     /* a monitor */
+        GdiRoundRect(s, MakeRect(x + 4, y + 4, 46, 30), 3, dark, dark);
+        GdiGradientRect(s, MakeRect(x + 7, y + 7, 40, 24), RGB(120, 190, 240), glass);
+        GdiFillRect(s, MakeRect(x + 22, y + 34, 10, 4), mid);
+        GdiFillRect(s, MakeRect(x + 14, y + 38, 26, 3), dark);
+        break;
+    case 2:     /* a keyboard */
+        GdiRoundRect(s, MakeRect(x + 2, y + 14, 52, 20), 3, RGB(214, 218, 226), mid);
+        for (int r = 0; r < 3; r++) for (int k = 0; k < 9; k++) GdiFillRect(s, MakeRect(x + 6 + k * 5, y + 17 + r * 5, 4, 3), dark);
+        GdiFillRect(s, MakeRect(x + 14, y + 31, 26, 2), dark);
+        break;
+    case 3:     /* a mouse */
+        GdiRoundRect(s, MakeRect(x + 16, y + 6, 22, 32), 11, RGB(214, 218, 226), mid);
+        GdiFillRect(s, MakeRect(x + 27, y + 7, 1, 12), mid);
+        GdiFillRect(s, MakeRect(x + 17, y + 18, 20, 1), mid);
+        GdiFillRect(s, MakeRect(x + 26, y + 10, 3, 5), dark);
+        break;
+    default:    /* speakers */
+        for (int i = 0; i < 2; i++) {
+            LONG sx = x + 6 + i * 26;
+            GdiRoundRect(s, MakeRect(sx, y + 4, 18, 34), 3, dark, dark);
+            GdiRoundRect(s, MakeRect(sx + 4, y + 8, 10, 10), 5, mid, mid);
+            GdiRoundRect(s, MakeRect(sx + 3, y + 20, 12, 12), 6, mid, RGB(150, 158, 170));
+        }
+        break;
+    }
+}
+
+static VOID SectionHeading(PSURFACE s, RECT c, LONG y, PCSTR Text, BOOLEAN Dk)
+{
+    ULONG col = Dk ? RGB(150, 190, 240) : RGB(30, 57, 145);
+    FontDraw(s, Apxw.FontUi, c.left + 16, y, Text, col);
+    LONG x = c.left + 24 + FontMeasure(Apxw.FontUi, Text);
+    GdiFillRect(s, MakeRect(x, y - 4, c.right - x - 16, 1), Dk ? RGB(70, 74, 84) : RGB(226, 230, 238));
+}
 
 static VOID PrinterIcon(PSURFACE s, LONG x, LONG y, BOOLEAN Pdf, BOOLEAN Dk)
 {
@@ -35,10 +88,27 @@ static VOID Paint(PSHWINDOW w, PSURFACE s, RECT c)
     BOOLEAN dk = ShDarkApps;
     ULONG bg = dk ? RGB(32, 33, 38) : RGB(255, 255, 255), fg = dk ? RGB(236, 238, 242) : RGB(30, 36, 46), dim = dk ? RGB(150, 156, 166) : RGB(110, 118, 130);
     GdiFillRect(s, c, bg);
-    FontDraw(s, Apxw.FontUiBold, c.left + 16, c.top + 24, "Printers", ShColors.Heading);
+    /* the command bar, as in ApexOS 2011's Explorer */
+    RECT bar = MakeRect(c.left, c.top, c.right - c.left, 38);
+    if (dk) GdiFillRect(s, bar, RGB(44, 46, 54));
+    else GdiGradientRect(s, bar, RGB(246, 250, 255), RGB(220, 232, 246));
+    GdiFillRect(s, MakeRect(c.left, c.top + 37, c.right - c.left, 1), dk ? RGB(70, 74, 84) : RGB(160, 180, 206));
     static const PCSTR btn[] = { "Add a printer", "Set as default", "Print a test page", "Remove printer" };
     for (int i = 0; i < 4; i++) ShDrawFlatButton(s, BtnRect(c, i), btn[i], w->Hot == PR_ADD + i, w->Pressed == PR_ADD + i, i == 0 || (i != 3 || Sel > 0));
+    SectionHeading(s, c, c.top + DEV_TOP + 20, "Devices (5)", dk);
+    CHAR pc[64];
+    _snprintf(pc, sizeof(pc), "%s", ShComputerName[0] ? ShComputerName : "This computer");
+    PCSTR dev[5] = { pc, "Generic display", "Keyboard", "Mouse", "Speakers" };
+    for (int i = 0; i < 5; i++) {
+        LONG tx = c.left + 20 + i * 112, ty = c.top + DEV_TOP + 34;
+        DeviceIcon(s, tx + 26, ty, i);
+        LONG tw = FontMeasure(Apxw.FontSmall, dev[i]);
+        FontDrawFit(s, Apxw.FontSmall, tx + MAX(0, (108 - tw) / 2), ty + 58, dev[i], fg, 108);
+    }
     ULONG n = PrnCount();
+    CHAR ph[48];
+    _snprintf(ph, sizeof(ph), "Printers and Faxes (%u)", n);
+    SectionHeading(s, c, c.top + PRN_TOP + 18, ph, dk);
     for (ULONG i = 0; i < n; i++) {
         PRN_INFO in;
         if (!PrnGetInfo(i, &in)) continue;

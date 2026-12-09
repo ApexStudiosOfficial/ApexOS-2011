@@ -327,8 +327,8 @@ VOID ShFormatTime(PCHAR Out, ULONG Size, LARGE_INTEGER Time)
    system's in SYSTEM32\ICONS\<set>, Apex Office's and Apex Plus's in their folders' ICONS\<set>.
    Loading an .AIM picks the copy for the set in use, when there is one. */
 ULONG ShIconSet;
-const PCSTR ShIconSetNames[ICONSET_COUNT] = { "Match the theme", "Fluent (Windows 11)", "Metro Classic (Windows 8)", "Metro 2015 (Windows 10)",
-                                              "Aero (Windows Vista/7)", "Kid's Toy (Windows XP)", "Classic (Windows 9x)" };
+const PCSTR ShIconSetNames[ICONSET_COUNT] = { "Match the theme", "Fluent", "Metro Classic", "Metro 2015",
+                                              "Aero", "Kid's Toy", "Classic" };
 static PCWSTR const IconSetDirs[ICONSET_COUNT] = { NULL, NULL, L"M8", L"M10", NULL, NULL, L"CLASSIC" };   /* (ApexOS 2011: Aero's are the base icons, Vista's style: tools/vistaicons.py) */
 ULONG ShEffectiveIconSet(VOID)
 {
@@ -565,7 +565,7 @@ static VOID ShLoadSettingsFile(VOID)
         else if (!_stricmp(buf, "FocusAssist")) ShFocusAssist = v != 0;
         else if (!_stricmp(buf, "DarkApps")) ShDarkApps = v != 0;
         else if (!_stricmp(buf, "Gadgets")) ShGadgetsShown = v & 15;
-        else if (!_stricmp(buf, "Sidebar")) ShSidebar = v != 0;
+        else if (!_stricmp(buf, "Sidebar")) ShSidebar = FALSE;
         else if (!_stricmp(buf, "DreamScene")) ShDreamScene = v != 0;
         else if (!_stricmp(buf, "GadgetPos")) {         /* x,y for each gadget */
             PCSTR q = eq + 1;
@@ -583,13 +583,13 @@ static VOID ShLoadSettingsFile(VOID)
         else if (!_stricmp(buf, "KeyRate")) { ShKeyRepeatRate = MIN(v, 31u); I8042SetTypematic(ShKeyRepeatDelay, ShKeyRepeatRate); }
         else if (!_stricmp(buf, "CaretBlink") && v >= 100 && v <= 2000) ShCaretBlink = v;
         else if (!_stricmp(buf, "FollowWindow")) ShAutoResize = v != 0;
-        else if (!_stricmp(buf, "SmallButtons")) ShTaskbar.Small = TRUE;            /* Apex99: always */
-        else if (!_stricmp(buf, "Combine")) ShTaskbar.Combine = v == TBC_NEVER ? TBC_NEVER : TBC_FULL;   /* ApexOS 2011: XP's "Group similar taskbar buttons", on or off */
+        else if (!_stricmp(buf, "SmallButtons")) ShTaskbar.Small = v != 0;
+        else if (!_stricmp(buf, "Combine")) ShTaskbar.Combine = (UCHAR)MIN(v, (ULONG)TBC_NEVER);   /* ApexOS 2011: Windows 7's three choices again */
         else if (!_stricmp(buf, "Pins")) SetPins(eq + 1);
         else if (!_stricmp(buf, "Location")) ShTaskbar.Top = v == 1;
         else if (!_stricmp(buf, "Clock")) ShTaskbar.Clock = v != 0;
         else if (!_stricmp(buf, "VolumeIcon")) ShTaskbar.Speaker = v != 0;
-        else if (!_stricmp(buf, "ShowDesktopButton")) ShTaskbar.ShowDesktop = FALSE;      /* Apex99: none */
+        else if (!_stricmp(buf, "ShowDesktopButton")) ShTaskbar.ShowDesktop = v != 0;
         else if (!_stricmp(buf, "StartMenu") && v <= SMS_CLASSIC) ShTaskbar.MenuStyle = SMS_DEFAULT;      /* Apex99: Classic, always */
         else if (!ShScreenSaverSetting(buf, eq + 1) && !ShAppearanceSetting(buf, eq + 1) && !ShStartMenuSetting(buf, eq + 1) &&
                  !ShVdSetting(buf, eq + 1) && !ShAccessSetting(buf, eq + 1))
@@ -988,7 +988,7 @@ VOID ShRegisterWindow(PSHWINDOW w)
 }
 
 /* ------------------------------------------------------------ taskbar geometry (Taskbar Properties) */
-SH_TASKBAR_SETTINGS ShTaskbar = { FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, 0, TBC_FULL };   /* ApexOS 2011: small, grouped when the taskbar fills up (XP's) */
+SH_TASKBAR_SETTINGS ShTaskbar = { FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, 0, TBC_ALWAYS };  /* ApexOS 2011: Windows 7's - big icons, always combined, Aero Peek */
 static LONG TbShown = 40;                   /* pixels of the taskbar on screen (auto-hide slides it) */
 static ULONGLONG TbLeaveTick;
 
@@ -1423,7 +1423,7 @@ static LONG ItemW(VOID)
 static VOID LayoutItems(VOID)
 {
     /* "Combine when taskbar is full": labelled buttons while they fit at 120 px or more */
-    UCHAR mode = ShTaskbar.Combine == TBC_NEVER ? TBC_NEVER : TBC_FULL;     /* ApexOS 2011: XP's grouping, when it's on */
+    UCHAR mode = ShTaskbar.Combine;
     LONG orbRight = OrbRect().right;
     TbLabels = mode != TBC_ALWAYS;
     BuildItems(mode != TBC_NEVER);
@@ -3776,12 +3776,10 @@ static VOID DesktopContextMenu(int Icon, LONG x, LONG y)
     m[n++] = (SH_MENU_ITEM){ NULL, 0 };
     m[n++] = (SH_MENU_ITEM){ "New", 0, .Sub = newm, .SubCount = 3 };
     m[n++] = (SH_MENU_ITEM){ NULL, 0 };
-    static SH_MENU_ITEM gad[6];
-    if (ShStyle == STYLE_AERO) {                  /* Vista's Sidebar and its gadgets (ApexOS 2011) */
+    static SH_MENU_ITEM gad[4];
+    if (ShStyle == STYLE_AERO) {                  /* ApexOS 2011: gadgets, free on the desktop - no Sidebar */
         for (int g = 0; g < 4; g++) gad[g] = (SH_MENU_ITEM){ ShGadgetNames[g], DESK_GADGET + g, FALSE, (ShGadgetsShown >> g) & 1 };
-        gad[4] = (SH_MENU_ITEM){ NULL, 0 };
-        gad[5] = (SH_MENU_ITEM){ "Show Sidebar", DESK_SIDEBAR, FALSE, ShSidebar };
-        m[n++] = (SH_MENU_ITEM){ "Gadgets", 0, .Sub = gad, .SubCount = 6 };
+        m[n++] = (SH_MENU_ITEM){ "Gadgets", 0, .Sub = gad, .SubCount = 4 };
     }
     if (ShDreamSceneAvailable()) m[n++] = (SH_MENU_ITEM){ "Apex DreamScene", DESK_DREAM, FALSE, ShDreamScene };   /* Ultimate */
     m[n++] = (SH_MENU_ITEM){ "Personalize", DESK_PERSONALIZE };
@@ -5023,10 +5021,6 @@ static VOID UpdateAutoHide(VOID)
 /* after Taskbar Properties: move everything that depends on the work area */
 VOID ShApplyTaskbar(VOID)
 {
-    ShTaskbar.Small = TRUE;                 /* small icons, whatever a file says */
-    if (ShTaskbar.Combine != TBC_NEVER) ShTaskbar.Combine = TBC_FULL;        /* grouped (XP) or not */
-    ShTaskbar.ShowDesktop = FALSE;          /* no "Show desktop" button at the end */
-    ShTaskbar.MenuStyle = SMS_DEFAULT;      /* the Start menu is the Classic one, always */
     TbShown = TbH();
     TbLeaveTick = KeQueryTickCount();
     RECT wa = ShWorkArea();

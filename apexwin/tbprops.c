@@ -14,30 +14,30 @@ static BOOLEAN PendDirty;
 
 static RECT Check(RECT c, int Id)
 {
-    static const LONG ys[] = { 122, 0, 0, 228, 286, 312, 338 };
+    static const LONG ys[] = { 122, 148, 0, 0, 266, 292, 350 };     /* ApexOS 2011: Windows 7's layout */
     return MakeRect(c.left + 28, c.top + ys[Id - TB_AUTOHIDE], c.right - c.left - 56, 18);
 }
-static RECT LocRect(RECT c) { return MakeRect(c.left + 220, c.top + 178, 140, 26); }
-static RECT CombineRect(RECT c) { return MakeRect(c.left + 200, c.top + 212, MIN(240, c.right - c.left - 214), 26); }
+static RECT LocRect(RECT c) { return MakeRect(c.left + 200, c.top + 174, 210, 24); }
+static RECT CombineRect(RECT c) { return MakeRect(c.left + 200, c.top + 204, 210, 24); }
 static PCSTR const CombineNames[] = { "Always combine, hide labels", "Combine when taskbar is full", "Never combine" };
-static RECT MenuStyleRect(RECT c) { return MakeRect(c.left + 200, c.top + 394, MIN(240, c.right - c.left - 214), 26); }
+static RECT MenuStyleRect(RECT c) { return MakeRect(c.left + 200, c.top + 398, 210, 24); }
 
 /* what the theme's own menu is, for "Theme default" */
 static PCSTR ThemeMenuName(VOID)
 {
     switch (ShStyle) {
     case STYLE_CLASSIC: return "Classic";
-    case STYLE_FLUENT: return "Windows 11 style";
-    case STYLE_METRO: return "Windows 10 style";
-    case STYLE_LUNA: return "Windows XP style";
-    default: return "Windows 7 style";
+    case STYLE_FLUENT: return "Centered style";
+    case STYLE_METRO: return "Tiles style";
+    case STYLE_LUNA: return "Two-column style";
+    default: return "ApexOS 2011 style";
     }
 }
-static __attribute__((unused)) PCSTR MenuStyleText(UCHAR v)
+static PCSTR MenuStyleText(UCHAR v)
 {
     static CHAR t[48];
     if (v == SMS_CLASSIC) return "Classic";
-    if (v == SMS_STANDARD) return ShStyle == STYLE_CLASSIC ? "Windows 7 style" : ThemeMenuName();
+    if (v == SMS_STANDARD) return ShStyle == STYLE_CLASSIC ? "ApexOS 2011 style" : ThemeMenuName();
     _snprintf(t, sizeof(t), "Default: %s", ThemeMenuName());
     return t;
 }
@@ -87,17 +87,23 @@ static VOID Paint(PSHWINDOW w, PSURFACE s, RECT c)
     FontDraw(s, Apxw.FontUiBold, c.left + 24, c.top + 30, "Taskbar appearance", ShColors.Heading);
     PaintPreview(s, MakeRect(c.left + 24, c.top + 42, c.right - c.left - 48, 64));
     GdiRoundFrame(s, MakeRect(c.left + 24, c.top + 42, c.right - c.left - 48, 64), 0, RGB(120, 128, 140));
-    static const PCSTR labels[] = { "Auto-hide the taskbar", "Use small taskbar buttons", NULL, "Group similar taskbar buttons", "Show the clock",
-                                    "Show the volume icon", "Show the \"Show desktop\" button at the end of the taskbar" };
+    static const PCSTR labels[] = { "Auto-hide the taskbar", "Use small icons", NULL, NULL, "Show the clock",
+                                    "Show the volume icon", "Use Aero Peek to preview the desktop" };
     for (int id = TB_AUTOHIDE; id <= TB_PEEK; id++) {
-        if (id == TB_LOCATION || id == TB_SMALL || id == TB_PEEK) continue;     /* always small */
+        if (id == TB_LOCATION || id == TB_COMBINE) continue;
         RECT r = Check(c, id);
-        ShDrawCheckbox(s, r.left, r.top + 1, id == TB_COMBINE ? Pend.Combine != TBC_NEVER : *Flag(id), w->Hot == id);
+        ShDrawCheckbox(s, r.left, r.top + 1, *Flag(id), w->Hot == id);
         FontDrawFit(s, Apxw.FontUi, r.left + 22, r.top + 13, labels[id - TB_AUTOHIDE], RGB(20, 20, 20), r.right - r.left - 24);
     }
-    FontDraw(s, Apxw.FontUi, c.left + 28, c.top + 196, "Taskbar location on screen:", RGB(20, 20, 20));
+    FontDraw(s, Apxw.FontUi, c.left + 28, c.top + 191, "Taskbar location on screen:", RGB(20, 20, 20));
     ShDrawCombo(s, LocRect(c), Pend.Top ? "Top" : "Bottom", w->Hot == TB_LOCATION, TRUE);
-    FontDraw(s, Apxw.FontUiBold, c.left + 24, c.top + 272, "Notification area", ShColors.Heading);
+    FontDraw(s, Apxw.FontUi, c.left + 28, c.top + 221, "Taskbar buttons:", RGB(20, 20, 20));
+    ShDrawCombo(s, CombineRect(c), CombineNames[MIN(Pend.Combine, (UCHAR)TBC_NEVER)], w->Hot == TB_COMBINE, TRUE);
+    FontDraw(s, Apxw.FontUiBold, c.left + 24, c.top + 256, "Notification area", ShColors.Heading);
+    FontDraw(s, Apxw.FontUiBold, c.left + 24, c.top + 340, "Preview desktop with Aero Peek", ShColors.Heading);
+    FontDrawFit(s, Apxw.FontSmall, c.left + 50, c.top + 382, "Point at the button at the end of the taskbar to see the desktop behind your windows.", RGB(90, 96, 110), c.right - c.left - 70);
+    FontDraw(s, Apxw.FontUi, c.left + 28, c.top + 415, "Start menu:", RGB(20, 20, 20));
+    ShDrawCombo(s, MenuStyleRect(c), MenuStyleText(Pend.MenuStyle), w->Hot == TB_MENU, TRUE);
     ShDrawButton(s, Button(c, TB_OK), "OK", w->Hot == TB_OK, w->Pressed == TB_OK);
     ShDrawButton(s, Button(c, TB_CANCEL), "Cancel", w->Hot == TB_CANCEL, w->Pressed == TB_CANCEL);
     ShDrawFlatButton(s, Button(c, TB_APPLY), "Apply", w->Hot == TB_APPLY, w->Pressed == TB_APPLY, PendDirty);
@@ -109,12 +115,14 @@ static int HitTest(PSHWINDOW w, LONG x, LONG y, RECT c)
     UNREFERENCED_PARAMETER(w);
     RECT r;
     for (int id = TB_AUTOHIDE; id <= TB_PEEK; id++) {
-        if (id == TB_LOCATION || id == TB_SMALL || id == TB_PEEK) continue;
+        if (id == TB_LOCATION || id == TB_COMBINE) continue;
         r = Check(c, id);
         r.right = r.left + 24 + FontMeasure(Apxw.FontUi, "Show the \"Show desktop\" button at the end of the taskbar");
         if (PtInRect(&r, x, y)) return id;
     }
     r = LocRect(c); if (PtInRect(&r, x, y)) return TB_LOCATION;
+    r = CombineRect(c); if (PtInRect(&r, x, y)) return TB_COMBINE;
+    r = MenuStyleRect(c); if (PtInRect(&r, x, y)) return TB_MENU;
     for (int id = TB_OK; id <= TB_APPLY; id++) { r = Button(c, id); if (PtInRect(&r, x, y)) return id; }
     return 0;
 }
@@ -132,7 +140,6 @@ static VOID Click(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
     UNREFERENCED_PARAMETER(x); UNREFERENCED_PARAMETER(y); UNREFERENCED_PARAMETER(Dbl);
     RECT c = ShClientRect(w);
     if (Flag(id)) { *Flag(id) = !*Flag(id); PendDirty = TRUE; }
-    else if (id == TB_COMBINE) { Pend.Combine = Pend.Combine == TBC_NEVER ? TBC_FULL : TBC_NEVER; PendDirty = TRUE; }
     else if (id == TB_LOCATION) {
         static SH_MENU_ITEM m[2];
         m[0] = (SH_MENU_ITEM){ "Bottom", CMD_LOC, FALSE, !Pend.Top, .Radio = TRUE };
@@ -148,7 +155,7 @@ static VOID Click(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
         static SH_MENU_ITEM m[3];
         static CHAR def[48], std[32];
         _snprintf(def, sizeof(def), "Default: %s", ThemeMenuName());
-        _snprintf(std, sizeof(std), "%s", ShStyle == STYLE_CLASSIC ? "Windows 7 style" : ThemeMenuName());
+        _snprintf(std, sizeof(std), "%s", ShStyle == STYLE_CLASSIC ? "ApexOS 2011 style" : ThemeMenuName());
         m[0] = (SH_MENU_ITEM){ def, CMD_MENU + SMS_DEFAULT, FALSE, Pend.MenuStyle == SMS_DEFAULT, .Radio = TRUE };
         m[1] = (SH_MENU_ITEM){ std, CMD_MENU + SMS_STANDARD, FALSE, Pend.MenuStyle == SMS_STANDARD, .Radio = TRUE };
         m[2] = (SH_MENU_ITEM){ "Classic", CMD_MENU + SMS_CLASSIC, FALSE, Pend.MenuStyle == SMS_CLASSIC, .Radio = TRUE };
@@ -186,7 +193,7 @@ VOID TaskbarPropsInitialize(VOID)
     SHWINDOW *w = &TaskbarPropsWindow;
     w->Title = "Taskbar and Start Menu Properties";
     w->Icon = ShIcons.Taskbar16;
-    w->Rect = MakeRect(320, 70, 440 + 2 * FRAME, 410 + TITLE_H + FRAME);
+    w->Rect = MakeRect(320, 50, 440 + 2 * FRAME, 480 + TITLE_H + FRAME);
     w->FixedSize = TRUE;
     w->Paint = Paint;
     w->HitTest = HitTest;
