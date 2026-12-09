@@ -1,5 +1,5 @@
 /*
- * vistagames.c - ApexOS 2008's new games, after Vista's:
+ * vistagames.c - ApexOS 2011's new games, after Vista's:
  *
  *   Chess Titans  you're white, the computer is black. Click a piece, then where it goes (or use the arrow
  *                 keys and Enter). Castling, en passant and promotion (to a queen) all work; the computer

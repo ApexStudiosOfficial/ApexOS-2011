@@ -33,7 +33,7 @@ enum {
     DESK_SOUNDS, DESK_DATETIME, DESK_MUTE, DESK_VOLUME, DESK_SHOWDESK, DESK_TBPROPS, DESK_CLOSEWIN, DESK_MINWIN, DESK_RESTOREWIN, DESK_RESOLUTION, DESK_TASKMGR, DESK_EMPTYGARBAGE, DESK_DELETENOW,
     DESK_AUTOARRANGE, DESK_SELECTALL, DESK_OPENLOCATION, DESK_DESKICON, DESK_DESKICON_LAST = DESK_DESKICON + 3,
     DESK_GADGET, DESK_GADGET_LAST = DESK_GADGET + 3, DESK_SIDEBAR, DESK_DREAM, DESK_PIN, DESK_UNPIN, DESK_NEWWINDOW, DESK_CLOSEALL,
-    DESK_GROUPWIN, DESK_GROUPWIN_LAST = DESK_GROUPWIN + 31,     /* ApexOS 2008: a window picked from a group's list */
+    DESK_GROUPWIN, DESK_GROUPWIN_LAST = DESK_GROUPWIN + 31,     /* ApexOS 2011: a window picked from a group's list */
 };
 enum { DK_COMPUTER, DK_USER, DK_EXPLORER, DK_SETUP, DK_GARBAGE, DK_ITEM };       /* desktop icon kinds (User, Explorer: Milestone 32) */
 typedef enum { CUR_ARROW, CUR_WE, CUR_NS, CUR_NWSE, CUR_NESW } CURSOR_KIND;
@@ -89,7 +89,7 @@ static VOID DrawGhost(PSURFACE s, PSHWINDOW w);
 
 /* ------------------------------------------------------------ themes */
 APX_THEME ShThemes[SH_THEME_COUNT] = {
-    /* ApexOS 2008, Vista's themes: ApexOS Basic first (the default: Aero's shapes, opaque, for any computer),
+    /* ApexOS 2011, Vista's themes: ApexOS Basic first (the default: Aero's shapes, opaque, for any computer),
        then Aero, from Apex26 - Aurora and its five colours - and ApexOS Classic. Aero is offered only when the
        computer can show it (ShAeroCapable). Custom themes follow in the slots after them. */
     { "ApexOS Basic", "Pale blue-grey windows and a black taskbar, for any computer", L"\\SystemRoot\\WEB\\AURORA.JPG", L"\\SystemRoot\\WEB\\THUMB1.AIM",
@@ -329,7 +329,7 @@ VOID ShFormatTime(PCHAR Out, ULONG Size, LARGE_INTEGER Time)
 ULONG ShIconSet;
 const PCSTR ShIconSetNames[ICONSET_COUNT] = { "Match the theme", "Fluent (Windows 11)", "Metro Classic (Windows 8)", "Metro 2015 (Windows 10)",
                                               "Aero (Windows Vista/7)", "Kid's Toy (Windows XP)", "Classic (Windows 9x)" };
-static PCWSTR const IconSetDirs[ICONSET_COUNT] = { NULL, NULL, L"M8", L"M10", NULL, NULL, L"CLASSIC" };   /* (ApexOS 2008: Aero's are the base icons, Vista's style: tools/vistaicons.py) */
+static PCWSTR const IconSetDirs[ICONSET_COUNT] = { NULL, NULL, L"M8", L"M10", NULL, NULL, L"CLASSIC" };   /* (ApexOS 2011: Aero's are the base icons, Vista's style: tools/vistaicons.py) */
 ULONG ShEffectiveIconSet(VOID)
 {
     if (ShIconSet && ShIconSet < ICONSET_COUNT) return ShIconSet;
@@ -457,7 +457,7 @@ static VOID ShRefreshIcons(VOID)
     if (!ShIcons.Folder) return;                         /* not loaded yet (early in start-up) */
     ULONG set = ShEffectiveIconSet();
     if (set == ICONSET_MATCH) set = ICONSET_FLUENT;
-    if (set == ICONSET_CLASSIC && ShColorDepth <= 16) set = ICONSET_METRO8;       /* (the 16-colour W2K icons' own slot; ApexOS 2008 has no Metro) */
+    if (set == ICONSET_CLASSIC && ShColorDepth <= 16) set = ICONSET_METRO8;       /* (the 16-colour W2K icons' own slot; ApexOS 2011 has no Metro) */
     if (IconsShown == (ULONG)-1) { IconsShown = set == ICONSET_FLUENT ? set : ICONSET_FLUENT; memcpy(IconCache[ICONSET_FLUENT], &ShIcons, sizeof(ShIcons)); }
     if (set == IconsShown) return;
     PAPXIMAGE old[ICON_SLOTS];
@@ -524,7 +524,7 @@ static VOID ShLoadSettingsFile(VOID)
         strcpy(ShSettingsStatus, "Using default settings");
         return;
     }
-    ShColorDepth = 32;                      /* (ApexOS 2008: an installed system starts in 32-bit colour) */
+    ShColorDepth = 32;                      /* (ApexOS 2011: an installed system starts in 32-bit colour) */
     PCHAR p = data, end = p + size;
     while (p < end) {
         PCHAR line = p;
@@ -584,7 +584,7 @@ static VOID ShLoadSettingsFile(VOID)
         else if (!_stricmp(buf, "CaretBlink") && v >= 100 && v <= 2000) ShCaretBlink = v;
         else if (!_stricmp(buf, "FollowWindow")) ShAutoResize = v != 0;
         else if (!_stricmp(buf, "SmallButtons")) ShTaskbar.Small = TRUE;            /* Apex99: always */
-        else if (!_stricmp(buf, "Combine")) ShTaskbar.Combine = v == TBC_NEVER ? TBC_NEVER : TBC_FULL;   /* ApexOS 2008: XP's "Group similar taskbar buttons", on or off */
+        else if (!_stricmp(buf, "Combine")) ShTaskbar.Combine = v == TBC_NEVER ? TBC_NEVER : TBC_FULL;   /* ApexOS 2011: XP's "Group similar taskbar buttons", on or off */
         else if (!_stricmp(buf, "Pins")) SetPins(eq + 1);
         else if (!_stricmp(buf, "Location")) ShTaskbar.Top = v == 1;
         else if (!_stricmp(buf, "Clock")) ShTaskbar.Clock = v != 0;
@@ -607,7 +607,7 @@ NTSTATUS ShSaveSettings(VOID)
         ZwClose(h);
         static CHAR text[8192];                         /* the Start screen's tiles made 4 KB tight */
         int n = _snprintf(text, sizeof(text),
-                          "; ApexOS 2008 settings (the registry arrives later)\r\n"
+                          "; ApexOS 2011 settings (the registry arrives later)\r\n"
                           "[Personalize]\r\nTheme=%u\r\nThemeName=%s\r\nGlassIntensity=%u\r\nGlassTransparency=%u\r\n"
                           "[Desktop]\r\nIconSize=%u\r\nSortBy=%u\r\nHideIcons=%u\r\nAutoArrange=%u\r\nDesktopIcons=%u\r\n",
                           ShSettings.Theme, ShThemes[ShSettings.Theme].Name, ShSettings.Intensity,
@@ -681,7 +681,7 @@ static VOID ShLoadIdentity(VOID)
     ExFreePool(data);
 }
 
-/* ------------------------------------------------------------ ApexOS 2008: Aero's requirements
+/* ------------------------------------------------------------ ApexOS 2011: Aero's requirements
  * Like Vista, Aero is for computers that can carry it: 1 GB of memory, true colour (32 bits a pixel), and a
  * graphics adapter with 64 MB of its own memory or 3D acceleration. Fresh installs and first upgrades start
  * in ApexOS Basic; Personalization offers Aero once the computer meets these. Why (if given) says what's
@@ -755,7 +755,7 @@ static VOID ShComputeColors(VOID)
             ShY2kHot = ShAppearance.SchemeHot | 0xFF000000;
         }
     }
-    else if (ShStyle == STYLE_AERO) {                               /* ApexOS 2008: Vista's light grey dialogs, its blue selection */
+    else if (ShStyle == STYLE_AERO) {                               /* ApexOS 2011: Vista's light grey dialogs, its blue selection */
         ShY2kFace = RGB(240, 240, 240);
         ShY2kHot = RGB(51, 153, 255);
     }
@@ -896,7 +896,7 @@ static BOOLEAN InstallWallpaper(PSURFACE wp, BOOLEAN Animate)
     if (!blur) { GdiFreeSurface(wp); return FALSE; }
     GdiBoxBlur(blur, wp, 10, 3);
     PSURFACE oldWp = Apxw.Wallpaper, oldBlur = Apxw.WallBlur;
-    PSURFACE before = NULL;                    /* ApexOS 2008: the new wallpaper just appears */
+    PSURFACE before = NULL;                    /* ApexOS 2011: the new wallpaper just appears */
     UNREFERENCED_PARAMETER(Animate);
     if (before) GdiCopySurface(before, Apxw.Back, MakeRect(0, 0, W, H));
     Apxw.Wallpaper = wp;
@@ -988,7 +988,7 @@ VOID ShRegisterWindow(PSHWINDOW w)
 }
 
 /* ------------------------------------------------------------ taskbar geometry (Taskbar Properties) */
-SH_TASKBAR_SETTINGS ShTaskbar = { FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, 0, TBC_FULL };   /* ApexOS 2008: small, grouped when the taskbar fills up (XP's) */
+SH_TASKBAR_SETTINGS ShTaskbar = { FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, 0, TBC_FULL };   /* ApexOS 2011: small, grouped when the taskbar fills up (XP's) */
 static LONG TbShown = 40;                   /* pixels of the taskbar on screen (auto-hide slides it) */
 static ULONGLONG TbLeaveTick;
 
@@ -1193,7 +1193,7 @@ static LONG TrayLeft(VOID)
 }
 
 /* balloon notifications (Shell_NotifyIcon's NIF_INFO) above the notification area */
-static struct { BOOLEAN Open; CHAR Title[64]; CHAR Text[256]; ULONGLONG Until; CHAR Action[64]; } Balloon;   /* Action: run when clicked (ApexOS 2008) */
+static struct { BOOLEAN Open; CHAR Title[64]; CHAR Text[256]; ULONGLONG Until; CHAR Action[64]; } Balloon;   /* Action: run when clicked (ApexOS 2011) */
 static RECT BalloonRect(VOID)
 {
     RECT tb = TaskbarRect();
@@ -1423,7 +1423,7 @@ static LONG ItemW(VOID)
 static VOID LayoutItems(VOID)
 {
     /* "Combine when taskbar is full": labelled buttons while they fit at 120 px or more */
-    UCHAR mode = ShTaskbar.Combine == TBC_NEVER ? TBC_NEVER : TBC_FULL;     /* ApexOS 2008: XP's grouping, when it's on */
+    UCHAR mode = ShTaskbar.Combine == TBC_NEVER ? TBC_NEVER : TBC_FULL;     /* ApexOS 2011: XP's grouping, when it's on */
     LONG orbRight = OrbRect().right;
     TbLabels = mode != TBC_ALWAYS;
     BuildItems(mode != TBC_NEVER);
@@ -2547,7 +2547,7 @@ static VOID DrawWatermark(PSURFACE s)
         FontDrawGlow(s, Apxw.FontUiBold, W / 2 - sw / 2, 22, "Safe Mode", RGB(255, 255, 255), ARGB(160, 0, 0, 0));
     }
     if (ShEffectiveEdition() == ED_SERVER) {     /* like Windows Server's corner text */
-        PCSTR a = "ApexOS 2008 Server", b = "Milestone " APEX_MILESTONE_STR;
+        PCSTR a = "ApexOS 2011 Server", b = "Milestone " APEX_MILESTONE_STR;
         LONG y = ShWorkArea().bottom - 14;
         FontDrawGlow(s, Apxw.FontUiBold, W - FontMeasure(Apxw.FontUiBold, a) - 14, y - 18, a, RGB(255, 255, 255), ARGB(140, 0, 0, 0));
         FontDrawGlow(s, Apxw.FontUi, W - FontMeasure(Apxw.FontUi, b) - 14, y, b, RGB(235, 240, 248), ARGB(140, 0, 0, 0));
@@ -2969,7 +2969,7 @@ VOID ShShowPopupMenu(PSHWINDOW Owner, const SH_MENU_ITEM *Items, ULONG Count, LO
     PopupRect = LayoutMenu(PopupItems, PopupCount, X, Y, 0);
     PopupOpen = TRUE;
     PopupHot = -1;
-    PopupShownAt = 0;                         /* ApexOS 2008: menus just appear (no fades) */
+    PopupShownAt = 0;                         /* ApexOS 2011: menus just appear (no fades) */
     ShInvalidate(PopupBounds());
     ShPlaySound(SND_MENU);
 }
@@ -3032,7 +3032,7 @@ static VOID FullScreenMessage(BOOLEAN Restart, ULONG Ms)
     if (fade && screen) {
         GdiCopySurface(Apxw.Scratch, Apxw.Back, MakeRect(0, 0, W, H));
         LogonPaintExit(screen, W, H, style, Restart);
-        ULONG step = 256;                                     /* ApexOS 2008: no fade (the Turn Off box's grey is the only one) */
+        ULONG step = 256;                                     /* ApexOS 2011: no fade (the Turn Off box's grey is the only one) */
         for (ULONG t = step; t < 256; t += step) {
             GdiCrossfade(fade, Apxw.Scratch, screen, t);
             ApxwPresent(fade, MakeRect(0, 0, W, H));
@@ -3074,7 +3074,7 @@ VOID ShPreviewLoginScreen(ULONG Style)
     HwCursorSync();
     if (fake) {
         memset(ShAccounts, 0, 2 * sizeof(SH_ACCOUNT));
-        strcpy(ShAccounts[0].Name, "ApexOS 2008"); ShAccounts[0].Admin = TRUE; strcpy(ShAccounts[0].Hash, "example"); ShAccounts[0].Picture = 1;
+        strcpy(ShAccounts[0].Name, "ApexOS 2011"); ShAccounts[0].Admin = TRUE; strcpy(ShAccounts[0].Hash, "example"); ShAccounts[0].Picture = 1;
         strcpy(ShAccounts[1].Name, "Guest"); ShAccounts[1].Picture = 3;
         ShAccountCount = 2;
     }
@@ -3108,7 +3108,7 @@ static BOOLEAN CloseAllForExit(VOID)
         if (w->Open && w->QueryClose && !w->QueryClose(w)) return FALSE;
     }
     FlushSettings();
-    ShReliabilityCleanExit();                   /* ApexOS 2008: Reliability Monitor knows it was a clean shut down */
+    ShReliabilityCleanExit();                   /* ApexOS 2011: Reliability Monitor knows it was a clean shut down */
     return TRUE;
 }
 
@@ -3206,7 +3206,7 @@ static int CompareDesk(DESK_ITEM *a, DESK_ITEM *b)
 }
 
 static VOID InvalidateDesktop(VOID);
-VOID ShInvalidateDesktop(VOID) { ShInvalidate(ShWorkArea()); }      /* ApexOS 2008: DreamScene */
+VOID ShInvalidateDesktop(VOID) { ShInvalidate(ShWorkArea()); }      /* ApexOS 2011: DreamScene */
 static VOID InvalidateDesktop(VOID)
 {
     ShInvalidate(MakeRect(0, 0, W, H));
@@ -3406,8 +3406,8 @@ static VOID ReloadDesktop(VOID)
     }
     if (FromDisc) {
         Desk[DeskCount].Kind = DK_SETUP;
-        wcscpy(Desk[DeskCount].Name, L"Install ApexOS 2008");
-        strcpy(Desk[DeskCount++].Utf8, "Install ApexOS 2008");
+        wcscpy(Desk[DeskCount].Name, L"Install ApexOS 2011");
+        strcpy(Desk[DeskCount++].Utf8, "Install ApexOS 2011");
     }
     DeskPathOk = ShGetDesktopPath(DeskPath, ARRAYSIZE(DeskPath), FALSE);
     if (!DeskPathOk) DeskPath[0] = 0;
@@ -3477,7 +3477,7 @@ SH_BACKDROP_FN ShSetupBackdrop;
 BOOLEAN ShSetup16 = TRUE;
 static BOOLEAN SavedAnimations = FALSE, InSetupLook;
 static ULONG SavedTheme;
-/* ApexOS 2008: the disc's Setup in 16 colours with nothing animated (Windows 2000's); the GUI Setup and the
+/* ApexOS 2011: the disc's Setup in 16 colours with nothing animated (Windows 2000's); the GUI Setup and the
    OOBE from the hard disk in full colour. Setup's wizard stays in Classic Y2K either way. */
 static VOID SetupLook(BOOLEAN On, BOOLEAN Colors16)
 {
@@ -3487,7 +3487,7 @@ static VOID SetupLook(BOOLEAN On, BOOLEAN Colors16)
         ShSetupMode = TRUE;                     /* (before the boot screen's end looks: it keeps the 16 colours) */
         ShSetup16 = Colors16;
         if (Colors16) { ShDepthOverride = 16; ShAnimations = FALSE; } else ShDepthOverride = 0;
-        ShSettings.Theme = Colors16 ? SH_CLASSIC_THEME : SH_DEFAULT_THEME;   /* ApexOS 2008: Setup is ApexOS Basic */
+        ShSettings.Theme = Colors16 ? SH_CLASSIC_THEME : SH_DEFAULT_THEME;   /* ApexOS 2011: Setup is ApexOS Basic */
         ShComputeColors();
         return;
     }
@@ -3586,7 +3586,7 @@ static VOID DesktopNewItem(BOOLEAN Folder)
 {
     WCHAR dir[260], name[64];
     if (!ShGetDesktopPath(dir, ARRAYSIZE(dir), TRUE)) {
-        ShErrorBox(NULL, "ApexOS 2008", KeHasBootOption("/NODISK") ? "The desktop folder isn't available: disk drivers are off in this boot mode."
+        ShErrorBox(NULL, "ApexOS 2011", KeHasBootOption("/NODISK") ? "The desktop folder isn't available: disk drivers are off in this boot mode."
                    : "The desktop folder isn't available. Set up drive C: in Computer first.");
         return;
     }
@@ -3621,7 +3621,7 @@ static VOID DesktopCommand(int Cmd)
     PCWSTR sel[FO_MAX_ITEMS];
     ULONG nsel = DeskSelectedPaths(selBuf, sel, FO_MAX_ITEMS);
     switch (Cmd) {
-    case DESK_PERSONALIZE: ShOpenWindow(&VistaPerWindow); ShBringToFront(&VistaPerWindow); break;   /* ApexOS 2008: Vista's Personalization */
+    case DESK_PERSONALIZE: ShOpenWindow(&VistaPerWindow); ShBringToFront(&VistaPerWindow); break;   /* ApexOS 2011: Vista's Personalization */
     case DESK_GADGET: case DESK_GADGET + 1: case DESK_GADGET + 2: case DESK_GADGET + 3: ShGadgetToggle(Cmd - DESK_GADGET); break;
     case DESK_SIDEBAR: ShSidebar = !ShSidebar; ShSaveSettings(); ShInvalidate(MakeRect(0, 0, W, H)); break;
     case DESK_DREAM: ShSetDreamScene(!ShDreamScene); ShSaveSettings(); break;
@@ -3674,7 +3674,7 @@ static VOID DesktopCommand(int Cmd)
         }
         PWCHAR slash = wcsrchr(where, L'\\');
         if (slash && slash > where + 2) { *slash = 0; ExplorerOpenFolder(where); }
-        else ShErrorBox(NULL, "Shortcut", "This shortcut starts a program that's part of ApexOS 2008, so it has no folder to show.");
+        else ShErrorBox(NULL, "Shortcut", "This shortcut starts a program that's part of ApexOS 2011, so it has no folder to show.");
         break;
     }
     case DESK_SELECTALL: for (int i = 0; i < DeskIconCount(); i++) Desk[i].Sel = TRUE; InvalidateDesktop(); break;
@@ -3777,7 +3777,7 @@ static VOID DesktopContextMenu(int Icon, LONG x, LONG y)
     m[n++] = (SH_MENU_ITEM){ "New", 0, .Sub = newm, .SubCount = 3 };
     m[n++] = (SH_MENU_ITEM){ NULL, 0 };
     static SH_MENU_ITEM gad[6];
-    if (ShStyle == STYLE_AERO) {                  /* Vista's Sidebar and its gadgets (ApexOS 2008) */
+    if (ShStyle == STYLE_AERO) {                  /* Vista's Sidebar and its gadgets (ApexOS 2011) */
         for (int g = 0; g < 4; g++) gad[g] = (SH_MENU_ITEM){ ShGadgetNames[g], DESK_GADGET + g, FALSE, (ShGadgetsShown >> g) & 1 };
         gad[4] = (SH_MENU_ITEM){ NULL, 0 };
         gad[5] = (SH_MENU_ITEM){ "Show Sidebar", DESK_SIDEBAR, FALSE, ShSidebar };
@@ -4314,7 +4314,7 @@ static VOID HandleKey(PKEYBOARD_INPUT_DATA k)
     if (WinDown && ShAccessKey(code, e0, CtrlDown, ShiftDown)) { WinCombo = TRUE; return; }                   /* Magnifier and the rest */
     if (((code == 0x37 && e0) || code == 0x54) && AltDown && ShiftDown) { ShToggleHighContrast(); return; }  /* Left Alt+Left Shift+PrtScn: high contrast (Alt makes PrtScn SysRq, 0x54) */
     if (WinDown && ShSetupMode) { WinCombo = TRUE; return; }   /* the Setup environment isn't the desktop: no Win+E, Win+R, Win+D, Win+L... (Milestone 38) */
-    if (WinDown && code == 0x0F && !e0 && !ShSetupMode) {     /* Win+Tab: ApexOS 2008, Vista's Flip 3D with Aero (Alt+Tab's switcher with Basic) */
+    if (WinDown && code == 0x0F && !e0 && !ShSetupMode) {     /* Win+Tab: ApexOS 2011, Vista's Flip 3D with Aero (Alt+Tab's switcher with Basic) */
         WinCombo = TRUE;
         ToggleMenu(FALSE);
         if (ShStyle == STYLE_AERO && !ShThemes[ShSettings.Theme].Basic) ShFlip3DStart(); else ShSwitcherStart(ShiftDown);
@@ -5261,7 +5261,7 @@ static VOID LogonSpin(ULONG Ms)
    wallpaper, then the icons and the taskbar fade in on it. From = the last Welcome frame. */
 static VOID RevealDesktop(PSURFACE From)
 {
-    UNREFERENCED_PARAMETER(From);                       /* ApexOS 2008: no dissolve; the desktop just appears */
+    UNREFERENCED_PARAMETER(From);                       /* ApexOS 2011: no dissolve; the desktop just appears */
     RenderRegion(MakeRect(0, 0, W, H));
     PresentRect(MakeRect(0, 0, W, H));
     ClearDirty();
@@ -5294,7 +5294,7 @@ VOID ShLogonFinished(int Account)
     LogonSpin(400);
     ApplyUserSettings();
     ShPlaySound(SND_LOGON);                       /* the user's scheme (the startup sound played at boot) */
-    XpAfterLogon();                               /* ApexOS 2008: the first time, a balloon offers the Tour */
+    XpAfterLogon();                               /* ApexOS 2011: the first time, a balloon offers the Tour */
     ULONGLONG spent = ShTicks() - t0;
     LogonSpin(spent < 1300 ? (ULONG)(1300 - spent) : 200);
     RenderRegion(MakeRect(0, 0, W, H));
@@ -5306,7 +5306,7 @@ VOID ShLogonFinished(int Account)
     RevealDesktop(welcome);
     if (welcome) GdiFreeSurface(welcome);
     DbgPrint("Shell: \"%s\" signed in (%s)\n", ShUserName, ShIsAdmin() ? "administrator" : "standard user");
-    ShReliabilityStart();                         /* ApexOS 2008: Reliability Monitor (once a boot) */
+    ShReliabilityStart();                         /* ApexOS 2011: Reliability Monitor (once a boot) */
     ShCrashNoticeAfterLogon();
     ShRestoreNoticeAfterLogon();
     ShRestoreWeeklyPoint();
@@ -5333,7 +5333,7 @@ VOID ShFirstBootDone(BOOLEAN HasPassword)
     SetupLook(FALSE, FALSE);
     ShInvalidate(MakeRect(0, 0, W, H));
     if (!ShAccountCount) { ShLeaveSetupMode(); return; }
-    BeginLogon(LOGON_WELCOME);                  /* ApexOS 2008: the Welcome screen, with the new account on it */
+    BeginLogon(LOGON_WELCOME);                  /* ApexOS 2011: the Welcome screen, with the new account on it */
     ShApplyAppearance(TRUE);                     /* the real wallpaper behind it */
     /* ApexOS Ultimate's Apex Office and Apex Games: Setup set them up in First Boot (setup.c, Milestone 38) */
 }
@@ -5365,7 +5365,7 @@ static VOID LogOff(VOID)
     LogonSetBusy(TRUE);
     LogonSetMessage("Logging off...");
     RenderRegion(MakeRect(0, 0, W, H));
-    if (desk && fade && FALSE)                    /* ApexOS 2008: no fade into "Logging off..." */
+    if (desk && fade && FALSE)                    /* ApexOS 2011: no fade into "Logging off..." */
         for (ULONG i = 1; i <= 10; i++) {
             GdiCrossfade(fade, desk, Apxw.Back, i * 256 / 10);
             ApxwPresent(fade, MakeRect(0, 0, W, H));
@@ -5537,7 +5537,7 @@ static VOID AfterShellFault(VOID)
     TIME_FIELDS tf;
     HalQueryRealTimeClock(&tf);
     ULONG n = (ULONG)_snprintf(rep, sizeof(rep),
-        "ApexOS 2008 program error report\r\n===========================\r\n\r\n"
+        "ApexOS 2011 program error report\r\n===========================\r\n\r\n"
         "When:     %04u-%02u-%02u %02u:%02u:%02u\r\n"
         "Program:  %s\r\n"
         "Error:    0x%08X at %s, address %p\r\n\r\nThe stack, innermost first:\r\n",
@@ -5563,13 +5563,13 @@ static VOID AfterShellFault(VOID)
 
     static CHAR text[400];
     if (closed)
-        _snprintf(text, sizeof(text), "%s stopped working, so ApexOS 2008 closed it. The rest of the computer is fine; "
+        _snprintf(text, sizeof(text), "%s stopped working, so ApexOS 2011 closed it. The rest of the computer is fine; "
                   "anything it hadn't saved is lost.%s%s", names, saved ? "\n\nThe report is in " : "", saved ? path : "");
     else
         _snprintf(text, sizeof(text), "The desktop hit a problem and recovered. If it keeps happening, restart the computer.%s%s",
                   saved ? "\n\nThe report is in " : "", saved ? path : "");
     static const PCSTR ok[] = { "OK" };
-    ShMessageBox(NULL, closed ? "Program stopped working" : "ApexOS 2008", text, MB_ICON_ERROR, ok, 1, 0, 0, NULL, NULL);
+    ShMessageBox(NULL, closed ? "Program stopped working" : "ApexOS 2011", text, MB_ICON_ERROR, ok, 1, 0, 0, NULL, NULL);
 }
 
 VOID DesktopThread(PVOID Context)
@@ -5595,7 +5595,7 @@ VOID DesktopThread(PVOID Context)
     if (!FromDisc) ShLoadAccounts();                       /* the disc runs without accounts, like Windows Setup */
     int autoLogon = ShAccountCount ? ShAutoLogonAccount() : -1;
     if (autoLogon >= 0) ShSelectAccount(autoLogon);
-    ShSoundsDefaults();                                /* ApexOS 2008's own scheme, unless settings.ini says otherwise */
+    ShSoundsDefaults();                                /* ApexOS 2011's own scheme, unless settings.ini says otherwise */
     if (!FromDisc) ShLoadSettings();                   /* Setup always starts fresh: Fluent, 1024 x 768, its own background */
     else strcpy(ShSettingsStatus, "Setup: default settings");
     TbShown = TbH();
@@ -5613,18 +5613,18 @@ VOID DesktopThread(PVOID Context)
     PaintInitialize();
     SolitaireInitialize();
     Games99Initialize();                         /* Apex99: FreeCell, Mahjong, War */
-    XpExtrasInitialize();                        /* ApexOS 2008: Apex Update, Security Center, Help and Support, the Tour */
-    SearchCompInitialize();                      /* ApexOS 2008: the Search Companion */
-    FastWizInitialize();                         /* ApexOS 2008: the Files and Settings Transfer Wizard */
-    CdWizInitialize();                           /* ApexOS 2008: CD writing */
-    VistaPerInitialize();                        /* ApexOS 2008: Personalization */
-    WelcomeInitialize();                         /* ApexOS 2008: the Welcome Center */
-    VistaCpInitialize();                         /* ApexOS 2008: Network and Sharing Center, Mobility Center and the rest */
-    PhotoGalleryInitialize();                    /* ApexOS 2008: Apex Photo Gallery */
-    ContactsInitialize();                        /* ApexOS 2008: Contacts and Apex Calendar */
-    VistaAccInitialize();                        /* ApexOS 2008: Snipping Tool, Sound Recorder, Speech Recognition */
-    VistaGamesInitialize();                      /* ApexOS 2008: Chess Titans, Purble Pairs, InkBall, Hold 'em */
-    MovieMakerInitialize();                      /* ApexOS 2008: Apex Movie Maker and Apex DVD Maker */
+    XpExtrasInitialize();                        /* ApexOS 2011: Apex Update, Security Center, Help and Support, the Tour */
+    SearchCompInitialize();                      /* ApexOS 2011: the Search Companion */
+    FastWizInitialize();                         /* ApexOS 2011: the Files and Settings Transfer Wizard */
+    CdWizInitialize();                           /* ApexOS 2011: CD writing */
+    VistaPerInitialize();                        /* ApexOS 2011: Personalization */
+    WelcomeInitialize();                         /* ApexOS 2011: the Welcome Center */
+    VistaCpInitialize();                         /* ApexOS 2011: Network and Sharing Center, Mobility Center and the rest */
+    PhotoGalleryInitialize();                    /* ApexOS 2011: Apex Photo Gallery */
+    ContactsInitialize();                        /* ApexOS 2011: Contacts and Apex Calendar */
+    VistaAccInitialize();                        /* ApexOS 2011: Snipping Tool, Sound Recorder, Speech Recognition */
+    VistaGamesInitialize();                      /* ApexOS 2011: Chess Titans, Purble Pairs, InkBall, Hold 'em */
+    MovieMakerInitialize();                      /* ApexOS 2011: Apex Movie Maker and Apex DVD Maker */
     MailInitialize();                            /* Apex99: Apex Mail */
     HardwareInitialize();
     FontViewInitialize();
@@ -5775,16 +5775,16 @@ VOID DesktopThread(PVOID Context)
     ReloadDesktop();
     BOOLEAN guiSetup = !FromDisc && SetupGuiPending();     /* Apex99: the Setup Wizard, after the text screens' restart */
     BOOLEAN firstBoot = !FromDisc && !guiSetup && ShFirstBoot && !ShAccountCount;
-    if (FromDisc || firstBoot || guiSetup) SetupLook(TRUE, FALSE);      /* ApexOS 2008: Setup in full colour, in ApexOS Basic (Vista's) */
+    if (FromDisc || firstBoot || guiSetup) SetupLook(TRUE, FALSE);      /* ApexOS 2011: Setup in full colour, in ApexOS Basic (Vista's) */
     if (FromDisc) {                                       /* like booting a Windows disc: the Setup environment */
         ShSetupMode = TRUE;
         InstallWallpaper(SetupBuildBackground(W, H), FALSE);
-        SetupStartWizard();                               /* ApexOS 2008: Vista's Setup - the wizard straight away, no text screens */
+        SetupStartWizard();                               /* ApexOS 2011: Vista's Setup - the wizard straight away, no text screens */
     } else if (guiSetup) {
         ShSetupMode = TRUE;
         InstallWallpaper(SetupBuildBackground(W, H), FALSE);
         SetupBeginGuiPhase();
-    } else if (firstBoot) {                               /* installed, never started: the OOBE (ApexOS 2008: oobe.c) */
+    } else if (firstBoot) {                               /* installed, never started: the OOBE (ApexOS 2011: oobe.c) */
         ShSetupMode = TRUE;
         InstallWallpaper(SetupBuildBackground(W, H), FALSE);
         OobeBegin();
@@ -5810,7 +5810,7 @@ VOID DesktopThread(PVOID Context)
     PresentRect(MakeRect(0, 0, W, H));
     DbgPrint("Desktop: ready, theme \"%s\"\n", ShThemes[ShSettings.Theme].Name);
     if (!ShSetupMode && !LogonActive) ShRunStartupFolders();   /* signed in automatically (or no accounts): the Startup folders now */
-    if (!ShSetupMode && !LogonActive && ShAccountCount) XpAfterLogon();   /* ApexOS 2008: the Welcome Center, signed in automatically too */
+    if (!ShSetupMode && !LogonActive && ShAccountCount) XpAfterLogon();   /* ApexOS 2011: the Welcome Center, signed in automatically too */
     if (ShAccelerate3d && !Vid3dEnableDesktop(TRUE, (ULONG)W, (ULONG)H)) DbgPrint("Desktop: 3D: %s\n", Vid3dStatus());
 
     KEYBOARD_INPUT_DATA kbuf[16];

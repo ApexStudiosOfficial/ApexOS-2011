@@ -1,5 +1,5 @@
 /*
- * vistaper.c - ApexOS 2008's Personalization, like Vista's: "Personalize appearance and sounds", a list of
+ * vistaper.c - ApexOS 2011's Personalization, like Vista's: "Personalize appearance and sounds", a list of
  * what can be changed - Window Color and Appearance, Desktop Background, Screen Saver, Sounds, Mouse
  * Pointers, Theme, Display Settings - each with what it does. Window Color is a page of its own: with Aero,
  * the glass colours, transparency and the colour intensity; otherwise the colour schemes (ApexOS Aero,

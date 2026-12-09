@@ -1,5 +1,5 @@
 /*
- * contacts.c - ApexOS 2008's Contacts and Calendar, like Vista's Windows Contacts and Windows Calendar.
+ * contacts.c - ApexOS 2011's Contacts and Calendar, like Vista's Windows Contacts and Windows Calendar.
  *
  * Contacts: your Contacts folder (Users\<you>\Contacts), one .contact file for each person - plain lines
  *   Name=, E-mail=, Phone=, Address=, Notes=. The list on the left, the card on the right; click a field to

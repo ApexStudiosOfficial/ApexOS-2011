@@ -22,7 +22,7 @@
 #define MAX_ENTRIES     512
 /* Apex99: Windows 2000's Explorer - a menu bar, the Standard Buttons, the Address bar; the Web View
    panel on the left (or the Folders bar), the files on the right, a status bar of sunken panes */
-/* ApexOS 2008: Vista's Explorer - the Back and Forward orbs, the breadcrumb address bar and the search box;
+/* ApexOS 2011: Vista's Explorer - the Back and Forward orbs, the breadcrumb address bar and the search box;
    the command bar (Organize, Views and what fits the selection); Favorite Links on the left; the Details
    pane along the bottom. No menu bar. */
 #define MENU_H          21              /* (where the old menus pop up from) */
@@ -45,17 +45,17 @@ enum {
     EL_BACK = EL_FIRST, EL_UP, EL_NEWFOLDER, EL_NEWFILE, EL_RENAME, EL_DELETE, EL_VIEW, EL_EXTRACTALL,
     EL_FWD, EL_FOLDERS, EL_CUT, EL_COPY, EL_PASTE, EL_GO, EL_ADDRESS, EL_SHOWFILES, EL_FOLDERSX,
     EL_MENU,                    /* + the menu bar's title (File, Edit, View, Favorites, Tools, Help) */
-    EL_SEARCHBOX = EL_MENU + 6, EL_ORGANIZE, EL_VIEWS, EL_CTX,      /* ApexOS 2008: + 0..2, the command bar's own buttons */
+    EL_SEARCHBOX = EL_MENU + 6, EL_ORGANIZE, EL_VIEWS, EL_CTX,      /* ApexOS 2011: + 0..2, the command bar's own buttons */
     EL_CONTENT = 40,
     EL_NAV = 50,                /* + nav item */
     EL_UFOLDER = 80,            /* + user folder tile on Computer */
     EL_TILE = 90,               /* + drive index */
     EL_INIT = 120,              /* + uninitialized disk index */
     EL_TASK = 170,              /* + ApexOS 2003's task pane link */
-    EL_CRUMB = 185,             /* + the breadcrumb's part (ApexOS 2008) */
+    EL_CRUMB = 185,             /* + the breadcrumb's part (ApexOS 2011) */
     EL_ITEM = 200,              /* + entry index */
 };
-enum { VIEW_ICONS, VIEW_DETAILS, VIEW_THUMBS, VIEW_FILMSTRIP };   /* ApexOS 2008: Thumbnails and Filmstrip, like XP */
+enum { VIEW_ICONS, VIEW_DETAILS, VIEW_THUMBS, VIEW_FILMSTRIP };   /* ApexOS 2011: Thumbnails and Filmstrip, like XP */
 enum { SORT_NAME, SORT_DATE, SORT_TYPE, SORT_SIZE };
 
 typedef struct _ENTRY {
@@ -101,7 +101,7 @@ typedef struct _EXPLORER {
     BOOLEAN AddrEditing;                    /* typing in the Address bar */
     SH_EDIT Addr;
     RECT LinkRect;                          /* the Web View's "Show Files" */
-    RECT TaskRect[12];                      /* ApexOS 2008: the task pane's links, and what each does */
+    RECT TaskRect[12];                      /* ApexOS 2011: the task pane's links, and what each does */
     UCHAR TaskCmd[12];
     int TaskCount;
     LONG Selected, Anchor, Scroll;          /* Selected: the focused item; Scroll: first visible row */
@@ -133,7 +133,7 @@ typedef struct _EXPLORER {
     BOOLEAN InZip;
     WCHAR ZipFile[260];
     CHAR ZipInner[260];                     /* "sub/" ("" at the top) */
-    /* ApexOS 2008: the search box (it narrows the folder to the names with what's typed) */
+    /* ApexOS 2011: the search box (it narrows the folder to the names with what's typed) */
     SH_EDIT Find;
     BOOLEAN FindFocus;
 } EXPLORER;
@@ -519,7 +519,7 @@ static VOID Reload(VOID)
                        system, or the boot folders at a drive's root): not listed, as in Windows 2000 */
                     BOOLEAN prot = IsProtected(e), hid = (e->Attr & FILE_ATTRIBUTE_HIDDEN) != 0;
                     if ((prot && !ShShowSuperHidden) || (hid && !prot && !ShShowHiddenFiles)) { Ex->Count--; Ex->HiddenCount++; }
-                    else if (Ex->Find.Len) {                       /* ApexOS 2008: the search box narrows the list */
+                    else if (Ex->Find.Len) {                       /* ApexOS 2011: the search box narrows the list */
                         BOOLEAN hit = FALSE;
                         for (PCSTR q = e->Utf8; *q && !hit; q++) if (!_strnicmp(q, Ex->Find.Text, Ex->Find.Len)) hit = TRUE;
                         if (!hit) Ex->Count--;
@@ -804,7 +804,7 @@ static VOID ZipCopyDone(PVOID Ctx, NTSTATUS St)
 static VOID ClipSelected(BOOLEAN Cut)
 {
     if (Ex->InZip) {
-        if (Cut) { ShErrorBox(Ex->W, "ApexOS 2008", "Items in a compressed folder can't be cut. Use Copy, or Extract All."); return; }
+        if (Cut) { ShErrorBox(Ex->W, "ApexOS 2011", "Items in a compressed folder can't be cut. Use Copy, or Extract All."); return; }
         static CHAR names[FO_MAX_ITEMS][260];
         PCSTR p[FO_MAX_ITEMS];
         ULONG n = ZipSelNames(names, p, FO_MAX_ITEMS);
@@ -824,7 +824,7 @@ static VOID ClipSelected(BOOLEAN Cut)
     ULONG n = SelPaths(buf, p, FO_MAX_ITEMS);
     if (!n) return;
     if (Cut && OnCd()) {
-        ShErrorBox(Ex->W, "ApexOS 2008", "Items on a CD can't be moved, because the disc is read-only. Use Copy instead.");
+        ShErrorBox(Ex->W, "ApexOS 2011", "Items on a CD can't be moved, because the disc is read-only. Use Copy instead.");
         return;
     }
     ShFileClipboardSet(p, n, Cut);
@@ -898,7 +898,7 @@ static VOID InitDiskThread(PVOID Ctx)
 /* ------------------------------------------------------------ layout */
 static RECT CmdRect(RECT c) { return MakeRect(c.left, c.top, c.right - c.left, CMD_H); }
 /* the left: the Folders bar when it's on, else the Web View panel (when the window is wide enough) */
-static LONG LeftW(RECT c) { return c.right - c.left >= 520 ? NAV_W : 0; }      /* ApexOS 2008: the navigation pane */
+static LONG LeftW(RECT c) { return c.right - c.left >= 520 ? NAV_W : 0; }      /* ApexOS 2011: the navigation pane */
 static BOOLEAN WebView(RECT c) { UNREFERENCED_PARAMETER(c); return FALSE; }
 static RECT NavRect(RECT c) { return (RECT){ c.left, c.top + CMD_H, c.left + LeftW(c), c.bottom - STATUS_H }; }
 static RECT ContentRect(RECT c) { LONG l = LeftW(c); return (RECT){ c.left + l + (l ? 4 : 0), c.top + CMD_H, c.right, c.bottom - STATUS_H }; }
@@ -1061,7 +1061,7 @@ static VOID Px(PSURFACE s, LONG x, LONG y, LONG w, LONG h, ULONG Color, BOOLEAN 
     if (!En) { GdiFillRect(s, MakeRect(x + 1, y + 1, w, h), RGB(255, 255, 255)); Color = SHADOW; }
     GdiFillRect(s, MakeRect(x, y, w, h), Color);
 }
-/* ApexOS 2008 (Kid's Toy): XP's toolbar pictures - round green buttons with white arrows, a folder with a green
+/* ApexOS 2011 (Kid's Toy): XP's toolbar pictures - round green buttons with white arrows, a folder with a green
    arrow out of it; grey when they can't be used */
 static VOID LunaArrow(PSURFACE s, LONG cx, LONG cy, int Dir, ULONG c)      /* Dir: 0 left, 1 right, 2 up */
 {
@@ -1163,7 +1163,7 @@ static BOOLEAN ToolEnabled(int Id)
     }
 }
 
-/* ------------------------------------------------------------ ApexOS 2008: Vista's chrome */
+/* ------------------------------------------------------------ ApexOS 2011: Vista's chrome */
 /* the breadcrumb's parts: Computer, the drive, each folder down to here */
 #define MAX_CRUMBS 14
 static int Crumbs(CHAR Names[MAX_CRUMBS][64], WCHAR Paths[MAX_CRUMBS][260])
@@ -1396,7 +1396,7 @@ static VOID PaintPie(PSURFACE s, LONG cx, LONG cy, LONG R, ULONGLONG Used, ULONG
 }
 
 /* the Web View panel: the folder's name over a band of the Apex colours, then about the selection */
-/* ------------------------------------------------------------ ApexOS 2008: XP's task pane */
+/* ------------------------------------------------------------ ApexOS 2011: XP's task pane */
 enum { TK_NEWFOLDER = 1, TK_RENAME, TK_MOVE, TK_COPY, TK_DELETE, TK_SYSINFO, TK_ADDREMOVE, TK_SETTING, TK_COMPUTER, TK_DOCS,
        TK_PICS, TK_CPANEL, TK_UP, TK_NETWORK, TK_SHOWFILES, TK_EXTRACT };
 static VOID TaskBoxHead(PSURFACE s, RECT r, PCSTR Title)
@@ -1884,7 +1884,7 @@ static VOID PaintStatus(PSHWINDOW w, PSURFACE s, RECT c)
         CHAR host[40] = "";
         strcpy(name, ShComputerName[0] ? ShComputerName : "Computer");
         _snprintf(l1, sizeof(l1), "%u drive(s)", DriveCount);
-        _snprintf(l2, sizeof(l2), "ApexOS 2008%s", host);
+        _snprintf(l2, sizeof(l2), "ApexOS 2011%s", host);
         icon = ShIcons.Pc;
     } else if (nsel == 1 && Ex->Selected >= 0) {
         ENTRY *e = &Ex->Entries[Ex->Selected];
@@ -2091,7 +2091,7 @@ static VOID FoClick(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
         else {                                          /* Windows 2000 asks first */
             static PCSTR const yn[] = { "Yes", "No" };
             ShMessageBox(w, "Warning", "You have chosen to display protected operating system files (files labeled System and Hidden) "
-                         "in Apex Explorer. These files are required to start and run ApexOS 2008. Deleting or editing them can make your "
+                         "in Apex Explorer. These files are required to start and run ApexOS 2011. Deleting or editing them can make your "
                          "computer inoperable.\n\nAre you sure you want to display these files?", MB_ICON_WARNING, yn, 2, 1, 1, FoSuperAnswer, NULL);
         }
     }
@@ -2146,11 +2146,11 @@ static VOID GoAddress(VOID)
     HANDLE h;
     if (NT_SUCCESS(ZwOpenFile(&h, p, FILE_DIRECTORY_FILE))) { ZwClose(h); Navigate(p, TRUE); return; }
     CHAR m[360];
-    _snprintf(m, sizeof(m), "ApexOS 2008 cannot find '%s'. Make sure the path or Internet address is correct.", t);
+    _snprintf(m, sizeof(m), "ApexOS 2011 cannot find '%s'. Make sure the path or Internet address is correct.", t);
     ShErrorBox(Ex->W, t, m);
 }
 
-/* ApexOS 2008: Previous Versions - the copies the Backup and Restore Center kept */
+/* ApexOS 2011: Previous Versions - the copies the Backup and Restore Center kept */
 static WCHAR PvCurrent[260], PvVersions[4][260];
 static ULONG PvCount;
 static VOID PvAnswer(PVOID Ctx, int Button)
@@ -2251,7 +2251,7 @@ static VOID ShowMenuBar(PSHWINDOW w, RECT c, int i)
         m[k++] = (SH_MENU_ITEM){ "Folder Options...", CM_FOLDEROPTS };
         break;
     default:                                                    /* Help */
-        m[k++] = (SH_MENU_ITEM){ "About ApexOS 2008", CM_ABOUT };
+        m[k++] = (SH_MENU_ITEM){ "About ApexOS 2011", CM_ABOUT };
         break;
     }
     RECT r = MenuRect(c, i);
@@ -2323,7 +2323,7 @@ static VOID Click(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
     if (Ex->AddrEditing && id != EL_ADDRESS && id != EL_GO) Ex->AddrEditing = FALSE;
     if (id != EL_SEARCHBOX) Ex->FindFocus = FALSE;
     if (id >= EL_MENU && id < EL_MENU + 6) { ShowMenuBar(w, ShClientRect(w), id - EL_MENU); return; }
-    /* ApexOS 2008: Vista's navigation and command bars */
+    /* ApexOS 2011: Vista's navigation and command bars */
     if (id >= EL_CRUMB && id < EL_CRUMB + MAX_CRUMBS) { WCHAR p[260]; CrumbPath(id - EL_CRUMB, p); Navigate(p, TRUE); ShInvalidateWindow(w); return; }
     if (id == EL_SEARCHBOX) { Ex->FindFocus = TRUE; ShEditClick(&Ex->Find, SearchBoxRect(ShClientRect(w)), x); ShInvalidateWindow(w); return; }
     if (id == EL_ORGANIZE) { ShowOrganize(w); return; }
@@ -2543,7 +2543,7 @@ static VOID MoveFocus(LONG To, BOOLEAN Extend)
 static VOID Key(PSHWINDOW w, PKEY_EVENT k)
 {
     Ex = Of(w);
-    if (Ex->FindFocus) {                                               /* ApexOS 2008: typing in the search box */
+    if (Ex->FindFocus) {                                               /* ApexOS 2011: typing in the search box */
         if (k->Code == 0x01 && !k->E0) { ShEditSet(&Ex->Find, "", FALSE); Ex->FindFocus = FALSE; Reload(); }
         else if (k->Code == 0x1C || k->Code == 0x0F) Ex->FindFocus = FALSE;
         else if (ShEditKey(&Ex->Find, k)) { Reload(); }
@@ -2688,7 +2688,7 @@ static VOID Tick(PSHWINDOW w)
         } else {
             CHAR m[200], why[96];
             ShStatusText(InitResult, why, sizeof(why));
-            _snprintf(m, sizeof(m), "ApexOS 2008 couldn't set up the disk.\n\n%s", why);
+            _snprintf(m, sizeof(m), "ApexOS 2011 couldn't set up the disk.\n\n%s", why);
             ShErrorBox(Ex->W, "Disk Setup", m);
         }
     }
@@ -2844,7 +2844,7 @@ static VOID ContextMenu(PSHWINDOW w, int id, LONG x, LONG y)
         ULONG k = 0;
         static SH_MENU_ITEM sendm[2];
         sendm[0] = (SH_MENU_ITEM){ "Compressed (zipped) folder", CM_SENDZIP };
-        sendm[1] = (SH_MENU_ITEM){ "CD Drive", CM_SENDCD };          /* ApexOS 2008: to the CD Writing Wizard */
+        sendm[1] = (SH_MENU_ITEM){ "CD Drive", CM_SENDCD };          /* ApexOS 2011: to the CD Writing Wizard */
         if (n && Ex->InZip) {
             ENTRY *e = &Ex->Entries[Ex->Selected];
             BOOLEAN one = n == 1;
@@ -2876,7 +2876,7 @@ static VOID ContextMenu(PSHWINDOW w, int id, LONG x, LONG y)
             m[k++] = (SH_MENU_ITEM){ "Delete\tDel", CM_DELETE };
             m[k++] = (SH_MENU_ITEM){ "Rename\tF2", CM_RENAME, !one };
             m[k++] = (SH_MENU_ITEM){ NULL, 0 };
-            m[k++] = (SH_MENU_ITEM){ "Restore previous versions", CM_PREVVER, !file || OnCd() };   /* ApexOS 2008: from the backups */
+            m[k++] = (SH_MENU_ITEM){ "Restore previous versions", CM_PREVVER, !file || OnCd() };   /* ApexOS 2011: from the backups */
             m[k++] = (SH_MENU_ITEM){ "Properties\tAlt+Enter", CM_FILEPROPS, !one };
         } else {
             m[k++] = (SH_MENU_ITEM){ "View", 0, .Sub = viewm, .SubCount = 4 };

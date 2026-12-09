@@ -26,7 +26,7 @@
 enum { ROW_PROGRAM, ROW_FOLDER, ROW_HEADER, ROW_EMPTY, ROW_PINNED, ROW_SEP };   /* (PINNED, SEP: XP's Internet and E-mail at the top) */
 typedef struct { UCHAR Kind; UCHAR Indent; SHORT Index; RECT Rect; } SM_ROW;
 
-/* ApexOS 2008: Vista's right column */
+/* ApexOS 2011: Vista's right column */
 typedef enum { LK_USER, LK_DOCS, LK_PICS, LK_MUSIC, LK_GAMES, LK_SEP1, LK_SEARCHLK, LK_RECENT, LK_COMPUTER, LK_NETWORK, LK_CONNECT, LK_SEP2,
                LK_CPANEL, LK_DEFPROG, LK_HELP, LK_COUNT } LINK;
 
@@ -366,7 +366,7 @@ static VOID DrawArrowLeft(PSURFACE s, LONG x, LONG y, ULONG c)
     for (LONG i = 0; i < 4; i++) GdiFillRect(s, MakeRect(x + 3 - i, y + i, 1, 7 - 2 * i), c);
 }
 
-PCSTR SmUserName(VOID) { return ShUserName[0] ? ShUserName : "ApexOS 2008"; }
+PCSTR SmUserName(VOID) { return ShUserName[0] ? ShUserName : "ApexOS 2011"; }
 #define UserName SmUserName
 
 /* ------------------------------------------------------------ painting */
@@ -564,7 +564,7 @@ VOID SmOpenUserFolder(PCWSTR Sub)
 {
     WCHAR path[260];
     if (!ShGetUserFolder(Sub, path, ARRAYSIZE(path), TRUE)) {
-        ShErrorBox(NULL, "ApexOS 2008", "Your folders are on drive C:, and there isn't one yet.\n\nInstall ApexOS 2008, or set up drive C: in Computer.");
+        ShErrorBox(NULL, "ApexOS 2011", "Your folders are on drive C:, and there isn't one yet.\n\nInstall ApexOS 2011, or set up drive C: in Computer.");
         return;
     }
     ExplorerOpenFolder(path);
@@ -576,7 +576,7 @@ static VOID RunAnswer(PVOID Ctx, PCSTR Text, BOOLEAN Checked)
     if (!Text || !Text[0]) return;
     if (!ShLaunch(Text)) {
         CHAR m[300];
-        _snprintf(m, sizeof(m), "ApexOS 2008 cannot find '%s'. Make sure you typed the name correctly, and then try again.", Text);
+        _snprintf(m, sizeof(m), "ApexOS 2011 cannot find '%s'. Make sure you typed the name correctly, and then try again.", Text);
         ShErrorBox(NULL, "Run", m);
     }
 }
@@ -584,7 +584,7 @@ static VOID RunAnswer(PVOID Ctx, PCSTR Text, BOOLEAN Checked)
 VOID ShShowRunDialog(VOID)
 {
     if (ShPolicyBlocksRun()) return;                /* Policy Editor (ApexOS Enterprise, Milestone 38) */
-    ShInputBox(NULL, "Run", "Type the name of a program, folder or document, and ApexOS 2008 will open it for you.", "", "OK",
+    ShInputBox(NULL, "Run", "Type the name of a program, folder or document, and ApexOS 2011 will open it for you.", "", "OK",
                NULL, FALSE, RunAnswer, NULL);
 }
 

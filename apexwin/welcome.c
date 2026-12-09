@@ -1,5 +1,5 @@
 /*
- * welcome.c - ApexOS 2008's Welcome Center, like Vista's: it opens when you sign in (until you untick
+ * welcome.c - ApexOS 2011's Welcome Center, like Vista's: it opens when you sign in (until you untick
  * "Run at startup"). At the top, this computer: the edition, the processor, the memory and the graphics,
  * and its name. Under it, "Get started with ApexOS": tiles for the first things people do - see the
  * computer's details, bring files across, add users, connect to the Internet, personalize, and what's
@@ -14,12 +14,12 @@ static int Sel = -1;
 static BOOLEAN AtStartup = TRUE;
 
 static const struct { PCSTR Title, Text, Run; PAPXIMAGE *Icon; } Tiles[6] = {
-    { "View computer details", "See your computer's processor, memory and graphics, and more about ApexOS 2008.", "msinfo32.exe", &ShIcons.Pc },
+    { "View computer details", "See your computer's processor, memory and graphics, and more about ApexOS 2011.", "msinfo32.exe", &ShIcons.Pc },
     { "Transfer files and settings", "Bring your documents, pictures and settings from your old computer with the Files and Settings Transfer Wizard.", "migwiz.exe", &ShIcons.Pc },
     { "Add new users", "Give each person who uses this computer an account of their own, with their own desktop and documents.", "nusrmgr.cpl", &ShIcons.Users },
     { "Connect to the Internet", "Set up your Internet connection and see the computers on your network in the Network and Sharing Center.", "ncpa.cpl", &ShIcons.Network },
     { "Personalize ApexOS", "Choose a desktop background, the colour of your windows, a screen saver and your sounds.", "personalization.cpl", &ShIcons.Display },
-    { "What's new in ApexOS 2008", "Find out about the Start menu's search, the Sidebar, Aero and everything else that's new.", "helpctr.exe", &ShIcons.MbQuestion },
+    { "What's new in ApexOS 2011", "Find out about the Start menu's search, the Sidebar, Aero and everything else that's new.", "helpctr.exe", &ShIcons.MbQuestion },
 };
 
 static RECT TileRect(RECT c, int i) { LONG w = (c.right - c.left - 48) / 3; return MakeRect(c.left + 16 + (i % 3) * (w + 8), c.top + 196 + (i / 3) * 64, w, 56); }

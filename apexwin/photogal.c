@@ -1,5 +1,5 @@
 /*
- * photogal.c - Apex Photo Gallery (ApexOS 2008), like Vista's Windows Photo Gallery:
+ * photogal.c - Apex Photo Gallery (ApexOS 2011), like Vista's Windows Photo Gallery:
  *
  *   the toolbar      File, Fix, Info, Burn, Make a Movie, Open - on a dark blue strip
  *   the navigation   All Pictures and Videos, Pictures, Recently Imported, Tags, Date Taken (by year),

@@ -1,5 +1,5 @@
 /*
- * moviemk.c - Apex Movie Maker and Apex DVD Maker (ApexOS 2008), after Vista's.
+ * moviemk.c - Apex Movie Maker and Apex DVD Maker (ApexOS 2011), after Vista's.
  *
  * Movie Maker: your pictures (Pictures and the Sample Pictures) in the collection at the top left; the
  *   preview monitor at the right plays the movie; the storyboard along the bottom is the movie, a picture

@@ -224,13 +224,13 @@ static VOID FirstRun(VOID)
     CHAR date[48];
     NowText(date, sizeof(date));
     WriteMsg(F_INBOX, L"M00000001.eml", "The Apex Mail Team", ShUserName[0] ? ShUserName : "You", "Welcome to Apex Mail", date, TRUE,
-             "Welcome to Apex Mail, the mail program that comes with ApexOS 2008.\r\n\r\n"
+             "Welcome to Apex Mail, the mail program that comes with ApexOS 2011.\r\n\r\n"
              "Your messages are kept in the folders on the left: new mail arrives in the Inbox; what you send waits in the Outbox "
              "and is kept in Sent Items; Deleted Items holds what you delete until you delete it there too; Drafts keeps the "
              "messages you saved to finish later.\r\n\r\n"
              "To write a message, click New Mail. To answer this one, click Reply.\r\n\r\n"
              "To send and receive mail over the Internet, set up your mail account in Tools > Accounts.\r\n\r\n"
-             "Enjoy ApexOS 2008!\r\nThe Apex Mail Team");
+             "Enjoy ApexOS 2011!\r\nThe Apex Mail Team");
     IoWriteWholeFile(probe, "1", 1);
 }
 
@@ -323,7 +323,7 @@ static VOID Paint(PSHWINDOW w, PSURFACE s, RECT c)
     }
     GdiFillRect(s, MakeRect(c.left, c.top + MENU_H - 1, c.right - c.left, 1), SHADOW);
     GdiFillRect(s, MakeRect(c.left, c.top + MENU_H, c.right - c.left, 1), RGB(255, 255, 255));
-    if (ShStyle == STYLE_AERO) GdiGradientRect(s, MakeRect(c.left, c.top + MENU_H, c.right - c.left, TOOL_H), RGB(244, 248, 254), RGB(210, 226, 246));   /* ApexOS 2008: Vista's light-blue toolbar */
+    if (ShStyle == STYLE_AERO) GdiGradientRect(s, MakeRect(c.left, c.top + MENU_H, c.right - c.left, TOOL_H), RGB(244, 248, 254), RGB(210, 226, 246));   /* ApexOS 2011: Vista's light-blue toolbar */
     LONG x = c.left + 4;
     for (ULONG i = 0; i < ARRAYSIZE(Tools); i++) {
         int id = Tools[i].Id;
@@ -519,7 +519,7 @@ static VOID Command(PSHWINDOW w, int Cmd)
         ShMessageBox(w, "Internet Accounts", "Apex Mail keeps your messages on this computer for now. Internet mail accounts (POP3 and SMTP) "
                      "come with the next version of Apex Office.", MB_ICON_INFO, ok, 1, 0, 0, NULL, NULL);
         return;
-    case MC_ABOUT: ShMessageBox(w, "About Apex Mail", "Apex Mail\nfor ApexOS 2008\n\nCopyright (C) 1999 ApexSoft", MB_ICON_INFO, ok, 1, 0, 0, NULL, NULL); return;
+    case MC_ABOUT: ShMessageBox(w, "About Apex Mail", "Apex Mail\nfor ApexOS 2011\n\nCopyright (C) 1999 ApexSoft", MB_ICON_INFO, ok, 1, 0, 0, NULL, NULL); return;
     }
     ShInvalidateWindow(w);
 }
@@ -564,7 +564,7 @@ static VOID Click(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
     case ML_FWD: Command(w, MC_FWD); return;
     case ML_DELETE: Command(w, MC_DELETE); return;
     case ML_SENDRECV: Command(w, MC_SENDRECV); return;
-    case ML_ADDR: ShOpenWindow(&ContactsWindow); break;          /* ApexOS 2008: Contacts */
+    case ML_ADDR: ShOpenWindow(&ContactsWindow); break;          /* ApexOS 2011: Contacts */
     default:
         if (id >= ML_FOLDER && id < ML_FOLDER + F_COUNT) { Command(w, MC_FOLDER + id - ML_FOLDER); return; }
         if (id >= ML_MSG && id < ML_MSG + MAX_MSG) {
@@ -759,5 +759,5 @@ VOID MailInitialize(VOID)
     ShRegisterWindow(w);
 }
 
-/* ApexOS 2008: Contacts' E-mail button - a new message to them */
+/* ApexOS 2011: Contacts' E-mail button - a new message to them */
 VOID MailComposeTo(PCSTR Address) { ComposeOpen(Address, "", ""); }

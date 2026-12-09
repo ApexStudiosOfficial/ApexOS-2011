@@ -369,7 +369,7 @@ NTSTATUS ApxwInitialize(VOID)
 /* ------------------------------------------------------------ splash */
 static volatile BOOLEAN SplashRunning;
 static KEVENT SplashStopped;
-static CHAR SplashText[96] = "Starting ApexOS 2008";
+static CHAR SplashText[96] = "Starting ApexOS 2011";
 static volatile ULONG SplashTextSerial;
 static ULONGLONG SplashStartTick;
 VOID ShRestoreAtStart(VOID (*Status)(PCSTR));    /* restore.c */
@@ -435,10 +435,10 @@ static VOID StartupDiskCheck(VOID)
             "  Lost chains freed:                          %u (%u KB)\r\n"
             "  FAT copies that didn't agree:               %s\r\n\r\n%s\r\n%u KB total disk space, %u KB available.\r\n%s%s",
             tf.Year, tf.Month, tf.Day, tf.Hour, tf.Minute,
-            dirty ? "C: wasn't shut down properly (the computer was turned off, or ApexOS 2008 stopped)" : "CHKDSK /F was scheduled",
+            dirty ? "C: wasn't shut down properly (the computer was turned off, or ApexOS 2011 stopped)" : "CHKDSK /F was scheduled",
             r->Files, r->Folders, r->BadEntries, r->CrossLinked, r->BadSizes, r->LostChains, r->LostKb,
             r->FatsDiffer ? "repaired" : "no",
-            problems ? "ApexOS 2008 found problems and fixed them." : "ApexOS 2008 has scanned the file system and found no problems.",
+            problems ? "ApexOS 2011 found problems and fixed them." : "ApexOS 2011 has scanned the file system and found no problems.",
             r->TotalKb, r->FreeKb, NT_SUCCESS(CheckStatus) ? "" : "\r\n", NT_SUCCESS(CheckStatus) ? "" : "The check couldn't finish.");
         HANDLE h;
         if (NT_SUCCESS(ZwCreateFile(&h, L"C:\\ApexOS\\Logs", FILE_OPEN_IF, FILE_DIRECTORY_FILE, 0, NULL))) ZwClose(h);
@@ -520,7 +520,7 @@ static VOID ToyBall(PSURFACE s, LONG x, LONG y, LONG d, ULONG Color)
     GdiRoundRect(s, MakeRect(x + d / 4, y + 2, d / 2, d / 3), d / 4, ARGB(150, 255, 255, 255), ARGB(30, 255, 255, 255));
 }
 
-/* ApexOS 2008's boot screen, like Vista's: black, a green bar of light running along a dark track, and
+/* ApexOS 2011's boot screen, like Vista's: black, a green bar of light running along a dark track, and
    under it the copyright; the orb glows softly above (Vista's own boot screen had only the bar) */
 static VOID VistaSplash(VOID)
 {
@@ -568,7 +568,7 @@ static VOID XpSplash(VOID)
     GdiFillRect(s, full, RGB(0, 0, 0));
     GdiSoftGlow(s, W / 2, H / 2 - 30, MIN(W, H) / 2, ARGB(70, 20, 50, 130));
     /* the logo and the name; the edition on a tag above the name's end */
-    PCSTR name = "ApexOS 2008";
+    PCSTR name = "ApexOS 2011";
     PAPXIMAGE mark = Apxw.Logo ? Apxw.Logo : Apxw.OrbBig;
     LONG orb = 80, nw = FontMeasure(Apxw.FontDisplay, name);
     LONG ew = edition ? FontMeasure(Apxw.FontUiBold, edition) + 22 : 0;
@@ -588,10 +588,10 @@ static VOID XpSplash(VOID)
     GdiRoundRect(s, track, th / 2, RGB(30, 34, 48), RGB(10, 12, 20));
     GdiRoundFrame(s, track, th / 2, RGB(120, 130, 160));
     /* along the bottom: who made it, and the little mark */
-    PCSTR copy = "Copyright (C) The ApexOS 2008 Project";
+    PCSTR copy = "Copyright (C) The ApexOS 2011 Project";
     FontDraw(s, Apxw.FontSmall, 28, H - 26, copy, RGB(120, 124, 136));
     if (Apxw.Orb) GdiDrawImageScaled(s, Apxw.Orb, MakeRect(W - 116, H - 42, 22, 22), 255);
-    FontDraw(s, Apxw.FontUiBold, W - 88, H - 26, "ApexOS 2008", RGB(150, 154, 168));
+    FontDraw(s, Apxw.FontUiBold, W - 88, H - 26, "ApexOS 2011", RGB(150, 154, 168));
     GdiSetClip(s, NULL);
     ApxwPresent(s, full);
 
@@ -672,15 +672,15 @@ static RECT SceneSplashDraw(PSURFACE s, ULONG Style, ULONG Ms)
     PAPXIMAGE mark = Apxw.Logo ? Apxw.Logo : Apxw.OrbBig;
     ULONG in = MIN(Ms * 255 / 700, 255u);                          /* fading in */
     CHAR full[64];
-    _snprintf(full, sizeof(full), "ApexOS 2008%s%s", SplashEdition ? " " : "", SplashEdition ? SplashEdition : "");
+    _snprintf(full, sizeof(full), "ApexOS 2011%s%s", SplashEdition ? " " : "", SplashEdition ? SplashEdition : "");
     switch (Style) {
     case BS_AERO: {
         SceneDrawBack(s, SCENE_AERO, W, H, 0);
         LONG cy = H / 2 - 80, r = 62;
         ULONG pulse = (ULONG)((GdiSin((LONG)(Ms % 3000) * 1024 / 3000) + 4096) * 255 / 8192);
         SceneAeroSphere(s, cx, cy, r, mark, in, pulse);
-        LONG nw = FontMeasure(Apxw.FontDisplay, "ApexOS 2008");
-        FontDrawGlow(s, Apxw.FontDisplay, cx - nw / 2, cy + r + 52, "ApexOS 2008", ARGB(in, 240, 250, 255), ARGB(in / 2, 30, 160, 220));
+        LONG nw = FontMeasure(Apxw.FontDisplay, "ApexOS 2011");
+        FontDrawGlow(s, Apxw.FontDisplay, cx - nw / 2, cy + r + 52, "ApexOS 2011", ARGB(in, 240, 250, 255), ARGB(in / 2, 30, 160, 220));
         if (SplashEdition) {
             LONG ew = FontMeasure(Apxw.FontUi, SplashEdition);
             FontDraw(s, Apxw.FontUi, cx - ew / 2, cy + r + 76, SplashEdition, ARGB(in, 150, 220, 235));
@@ -704,7 +704,7 @@ static RECT SceneSplashDraw(PSURFACE s, ULONG Style, ULONG Ms)
         SceneDrawBack(s, SCENE_METRO, W, H, RGB(0, 104, 128));
         LONG x = W * 12 / 100, cy = H / 2 - 30, logo = 76;
         if (mark) GdiDrawImageScaled(s, mark, MakeRect(x, cy - logo / 2, logo, logo), in);
-        FontDraw(s, Apxw.FontDisplay, x + logo + 22, cy + 4, "ApexOS 2008", ARGB(in, 255, 255, 255));
+        FontDraw(s, Apxw.FontDisplay, x + logo + 22, cy + 4, "ApexOS 2011", ARGB(in, 255, 255, 255));
         if (SplashEdition) FontDraw(s, Apxw.FontUi, x + logo + 24, cy + 28, SplashEdition, ARGB(in, 200, 235, 240));
         GdiFillRect(s, MakeRect(x, cy + logo / 2 + 22, 3, 40), ARGB(in, 255, 255, 255));            /* an edge to start from */
         if (Ms > 600) SceneMetroMarquee(s, x + 64, cy + logo / 2 + 42, Ms - 600, RGB(255, 255, 255));
@@ -755,8 +755,8 @@ static VOID ClassicSplash(VOID)
     LONG cells = 32, blk = H >= 700 ? 5 : 4, ls = cells * blk, ly = H / 2 - ls / 2 - 90;
     ScenePixelImage(s, mark, cx - ls / 2, ly, cells, blk);
     PAPXFONT f = Apxw.FontUiBold;
-    LONG sc = 4, nw = ScenePixelWidth(f, "ApexOS 2008", sc);
-    ScenePixelText(s, f, cx - nw / 2, ly + ls + 18, "ApexOS 2008", sc, RGB(255, 255, 255), RGB(16, 32, 56));
+    LONG sc = 4, nw = ScenePixelWidth(f, "ApexOS 2011", sc);
+    ScenePixelText(s, f, cx - nw / 2, ly + ls + 18, "ApexOS 2011", sc, RGB(255, 255, 255), RGB(16, 32, 56));
     if (SplashEdition) {
         LONG ew = ScenePixelWidth(f, SplashEdition, 2);
         ScenePixelText(s, f, cx - ew / 2, ly + ls + 18 + f->LineHeight * sc + 6, SplashEdition, 2, RGB(250, 210, 80), RGB(16, 32, 56));
@@ -778,7 +778,7 @@ static VOID ClassicSplash(VOID)
         SceneClassicStripe(s, stripe, ms);
         GdiFillRect(s, InflateRectR(well, -2), RGB(192, 192, 192));
         CHAR t[96];
-        strcpy(t, SplashNote[0] ? SplashNote : "Starting ApexOS 2008...");
+        strcpy(t, SplashNote[0] ? SplashNote : "Starting ApexOS 2011...");
         FontDraw(s, Apxw.FontUi, well.left + 8, well.top + 18, t, RGB(0, 0, 0));
         SceneClassicBlocks(s, bar, ms, RGB(16, 40, 120));
         ApxwPresent(s, MakeRect(0, stripe.top, W, H - stripe.top));
@@ -809,18 +809,18 @@ static VOID Y2kSplash(VOID)
     PAPXIMAGE mark = Apxw.Logo ? Apxw.Logo : Apxw.OrbBig;
     PAPXFONT big = BigFont(H >= 700 ? 48 : 40, TRUE);
     if (!big) big = Apxw.FontDisplay;
-    LONG nw = FontMeasure(big, "ApexOS 2008"), lw = 84 + 20 + nw, lx = cx - lw / 2, ly = bh / 2 - 56;
+    LONG nw = FontMeasure(big, "ApexOS 2011"), lw = 84 + 20 + nw, lx = cx - lw / 2, ly = bh / 2 - 56;
     if (mark) GdiDrawImageScaled(s, mark, MakeRect(lx, ly, 84, 84), 255);
     FontDraw(s, Apxw.FontUi, lx + 106, ly + 6, "ApexSoft", RGB(192, 192, 192));
-    FontDraw(s, big, lx + 104, ly + 66, "ApexOS 2008", RGB(255, 255, 255));
+    FontDraw(s, big, lx + 104, ly + 66, "ApexOS 2011", RGB(255, 255, 255));
     GdiFillRect(s, MakeRect(0, bh, W, 2), RGB(255, 255, 255));
     GdiFillRect(s, MakeRect(0, bh + 2, W, 3), RGB(0, 128, 128));
     GdiFillRect(s, MakeRect(0, bh + 5, W, H - bh - 5), RGB(192, 192, 192));
-    PCSTR start = "Starting ApexOS 2008...";
+    PCSTR start = "Starting ApexOS 2011...";
     LONG pw = W * 30 / 100, sw = FontMeasure(Apxw.FontUi, start), gx = cx - (sw + 14 + pw) / 2, gy = bh + (H - bh) / 2 - 20;
     FontDraw(s, Apxw.FontUi, gx, gy + 15, start, RGB(0, 0, 0));
     RECT bar = MakeRect(gx + sw + 14, gy, pw, 20);
-    FontDraw(s, Apxw.FontSmall, cx - FontMeasure(Apxw.FontSmall, "Copyright (C) 1983-2008 ApexSoft") / 2, H - 22, "Copyright (C) 1983-2008 ApexSoft", RGB(128, 128, 128));
+    FontDraw(s, Apxw.FontSmall, cx - FontMeasure(Apxw.FontSmall, "Copyright (C) 1983-2011 ApexSoft") / 2, H - 22, "Copyright (C) 1983-2011 ApexSoft", RGB(128, 128, 128));
     ApxwPresent(s, full);
     ULONG frame = 0;
     while (SplashRunning) {
@@ -861,11 +861,11 @@ static VOID EightiesSplash(VOID)
     PAPXIMAGE mark = Apxw.Logo ? Apxw.Logo : Apxw.OrbBig;
     LONG cells = 20, blk = 6, ls = cells * blk, ly = H / 2 - 190;
     ScenePixelImage(s, mark, cx - ls / 2, ly, cells, blk);
-    LONG sc = H >= 700 ? 6 : 5, nw = ScenePixelWidth(f, "ApexOS 2008", sc);
-    ScenePixelText(s, f, cx - nw / 2, ly + ls + 16, "ApexOS 2008", sc, cga[0], cga[1]);
+    LONG sc = H >= 700 ? 6 : 5, nw = ScenePixelWidth(f, "ApexOS 2011", sc);
+    ScenePixelText(s, f, cx - nw / 2, ly + ls + 16, "ApexOS 2011", sc, cga[0], cga[1]);
     LONG ty = ly + ls + 16 + f->LineHeight * sc + 10;
     if (SplashEdition) { LONG ew = ScenePixelWidth(f, SplashEdition, 2); ScenePixelText(s, f, cx - ew / 2, ty, SplashEdition, 2, cga[2], 0); }
-    PCSTR copy = "(C) The ApexOS 2008 Project";
+    PCSTR copy = "(C) The ApexOS 2011 Project";
     ScenePixelText(s, f, cx - ScenePixelWidth(f, copy, 2) / 2, H - 140, copy, 2, cga[2], 0);
     LONG lw = ScenePixelWidth(f, "LOADING....", 3);
     RECT line = MakeRect(cx - lw / 2, ty + 56, lw + 40, f->LineHeight * 3 + 12);
@@ -906,14 +906,14 @@ static VOID ServerSplash(PCSTR Edition, ULONG Block)
     LONG W = Apxw.Width, H = Apxw.Height, cx = W / 2;
     RECT full = { 0, 0, W, H };
     PAPXIMAGE mark = Apxw.Logo ? Apxw.Logo : Apxw.OrbBig;
-    LONG nw = FontMeasure(Apxw.FontDisplay, "ApexOS 2008"), sw = FontMeasure(Apxw.FontDisplay, Edition);
+    LONG nw = FontMeasure(Apxw.FontDisplay, "ApexOS 2011"), sw = FontMeasure(Apxw.FontDisplay, Edition);
     LONG lw = 64 + 16 + nw + 12 + sw, lx = cx - lw / 2, ly = H / 2 - 80;
     RECT bar = MakeRect(cx - 150, H / 2 + 20, 300, 8);
     RECT stage = MakeRect(0, bar.top - 4, W, 60);
     GdiSetClip(s, NULL);
     GdiGradientRect(s, full, RGB(28, 30, 34), RGB(12, 13, 15));
     if (mark) GdiDrawImageScaled(s, mark, MakeRect(lx, ly, 64, 64), 255);
-    FontDraw(s, Apxw.FontDisplay, lx + 80, ly + 44, "ApexOS 2008", RGB(240, 240, 240));
+    FontDraw(s, Apxw.FontDisplay, lx + 80, ly + 44, "ApexOS 2011", RGB(240, 240, 240));
     FontDraw(s, Apxw.FontDisplay, lx + 80 + nw + 12, ly + 44, Edition, RGB(150, 156, 166));
     GdiFillRect(s, MakeRect(lx, ly + 78, lw, 1), RGB(70, 74, 80));
     ApxwPresent(s, full);
@@ -950,7 +950,7 @@ static VOID SplashThread(PVOID Context)
     UNREFERENCED_PARAMETER(Context);
     DbgPrint("Boot: boot screen Vista\n");
     SplashEdition = NULL;                   /* (one product, no edition under the name) */
-    VistaSplash();                          /* ApexOS 2008's one boot screen: Vista's */
+    VistaSplash();                          /* ApexOS 2011's one boot screen: Vista's */
     (void)XpSplash;
     if (!ShSetupMode || !ShSetup16) ShDepthOverride = 0;     /* the desktop in its own depth (the boot screen was in 16 colours) */
     KeSetEvent(&SplashStopped, 0, FALSE);
@@ -1009,7 +1009,7 @@ VOID ApxwStartSplash(VOID)
     SplashStartTick = KeQueryTickCount();
     KeInitializeEvent(&SplashStopped, NotificationEvent, FALSE);
     BOOLEAN setup = KeHasBootOption("/BOOTMEDIA=CD");          /* the disc starts into Setup */
-    if (setup) strcpy(SplashText, "Starting ApexOS 2008 Setup");
+    if (setup) strcpy(SplashText, "Starting ApexOS 2011 Setup");
     PsCreateSystemThread(NULL, KeHasBootOption("/BOOTLOG") ? BootLogSplashThread : setup ? SetupSplashThread : SplashThread,
                          NULL, 13, "Splash");
 }

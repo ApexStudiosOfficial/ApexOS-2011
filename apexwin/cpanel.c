@@ -4,7 +4,7 @@
  * double-click it or press Enter to open it; the arrow keys move between them, and typing a letter
  * jumps to the next applet starting with it. Each applet is a window of its own.
  *
- * ApexOS 2008: XP's Category View first - the blue task pane down the left ("Switch to Classic View",
+ * ApexOS 2011: XP's Category View first - the blue task pane down the left ("Switch to Classic View",
  * See Also) and "Pick a category" on the right; a category lists its Control Panel icons. Classic View
  * is the icons above, beside the same task pane.
  */
@@ -40,7 +40,7 @@ static const CPL_APPLET Applets[] = {
     { "Apex Defender", "Antivirus: scans, real-time protection and quarantine", &ShIcons.Security, &SecurityWindow, NULL, -1 },
     { "Apex Firewall", "Which programs may be reached from the network", &ShIcons.Shield, &FirewallWindow, NULL, -1 },
     { "Security Center", "The firewall, Automatic Updates and virus protection at a glance", &ShIcons.Shield, &SecurityCenterWindow, NULL, -1 },
-    { "Automatic Updates", "Apex Update: keep ApexOS 2008 up to date", &ShIcons.Network, &ApexUpdateWindow, NULL, -1 },
+    { "Automatic Updates", "Apex Update: keep ApexOS 2011 up to date", &ShIcons.Network, &ApexUpdateWindow, NULL, -1 },
     { "Date/Time", "The date, the time and the time zone", &ShIcons.Clock, &DateTimeWindow, NULL, -1 },
     { "Desktop Themes", "Wallpaper, colors and sounds that go together", &ShIcons.Themes, &DesktopThemesWindow, NULL, -1 },
     { "Display", "Wallpaper, screen saver, colors and screen area", &ShIcons.Display, NULL, OpenDisplay, -1 },
@@ -59,7 +59,7 @@ static const CPL_APPLET Applets[] = {
     { "Taskbar and Start Menu", "Auto-hide, location, the clock and the Start menu", &ShIcons.Taskbar, &TaskbarPropsWindow, NULL, -1 },
     { "User Accounts", "Accounts, passwords and pictures", &ShIcons.Users, &UserAccountsWindow, NULL, -1 },
     { "Accessibility Options", "Magnifier, the On-Screen Keyboard, high contrast", &ShIcons.Ease, &EaseWindow, NULL, -1 },
-    /* ApexOS 2008: Vista's new pages */
+    /* ApexOS 2011: Vista's new pages */
     { "Personalization", "Window colour, background, screen saver, sounds and the theme", &ShIcons.Display, &VistaPerWindow, NULL, -1 },
     { "Network and Sharing Center", "How this computer reaches the Internet, and what it shares", &ShIcons.Network, &VistaCpWindows[VC_NET], NULL, -1 },
     { "Ease of Access Center", "Make the computer easier to see, hear and use", &ShIcons.Ease, &VistaCpWindows[VC_EASE], NULL, -1 },
@@ -69,14 +69,14 @@ static const CPL_APPLET Applets[] = {
     { "Reliability Monitor", "How stable this computer has been", &ShIcons.Events, &VistaCpWindows[VC_RELIAB], NULL, -1 },
     { "Backup and Restore Center", "Back up your files and restore them", &ShIcons.Hdd, &VistaCpWindows[VC_BACKUP], NULL, -1 },
     { "Parental Controls", "Time limits, games and programs for the children's accounts", &ShIcons.Users, &VistaCpWindows[VC_PARENTAL], NULL, -1 },
-    { "Welcome Center", "Get started with ApexOS 2008", &ShIcons.Pc, &WelcomeWindow, NULL, -1 },
+    { "Welcome Center", "Get started with ApexOS 2011", &ShIcons.Pc, &WelcomeWindow, NULL, -1 },
 };
 
 /* XP's categories, and the applets in each (by name) */
 #define PANE_W 180
 static BOOLEAN ClassicView;
 static int Category = -1;                   /* -1: "Pick a category" */
-/* ApexOS 2008: Vista's categories, and the pages in each (by name) */
+/* ApexOS 2011: Vista's categories, and the pages in each (by name) */
 static const struct { PCSTR Name; PAPXIMAGE *Icon; PCSTR Applets[8]; } Cats[] = {
     { "System and Maintenance", &ShIcons.System, { "Welcome Center", "Backup and Restore Center", "System", "Performance Information and Tools", "Reliability Monitor", "System Restore", "Administrative Tools" } },
     { "Security", &ShIcons.Shield, { "Security Center", "Automatic Updates", "Apex Firewall", "Apex Defender" } },
@@ -110,7 +110,7 @@ static LONG ScrollY;
 
 static RECT Area(RECT c) { return (RECT){ c.left + PANE_W, c.top, c.right, c.bottom - STATUS_H }; }
 
-/* ------------------------------------------------------------ ApexOS 2008: XP's task pane and categories */
+/* ------------------------------------------------------------ ApexOS 2011: XP's task pane and categories */
 static int CatApplets(int Cat, int *Out)
 {
     int n = 0, vc = VisCount();
@@ -139,7 +139,7 @@ static RECT LinkRect(RECT c, int Box, int k) { RECT b = BoxRect(c, Box); return 
 
 static VOID PaintPane(PSHWINDOW w, PSURFACE s, RECT c)
 {
-    /* ApexOS 2008: Vista's pane - pale blue, plain links, the page you're on in bold */
+    /* ApexOS 2011: Vista's pane - pale blue, plain links, the page you're on in bold */
     RECT p = MakeRect(c.left, c.top, PANE_W, c.bottom - c.top);
     GdiGradientRect(s, p, RGB(225, 237, 252), RGB(196, 216, 242));
     for (int b = 0; b < 2; b++) {

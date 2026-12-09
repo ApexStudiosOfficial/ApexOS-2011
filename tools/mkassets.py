@@ -1455,7 +1455,7 @@ def make_icons(root):
              # Apex99: the applets that had none of their own
              ('KEYBD', 'KEYB16'), ('FONTS', 'FONTS16'), ('PRINTER', 'PRNT16'), ('GAMECTL', 'GAME16'), ('HARDWR', 'HARD16'),
              ('MAIL', 'MAIL16'), ('THEMES', 'THEM16'), ('SYSTEM', 'SYST16'), ('FOLDOPT', 'FOPT16')]
-    # ApexOS 2008: the base icons are Vista's style (vistaicons.py, Aero's and Basic's); the W2K sets (Classic's)
+    # ApexOS 2011: the base icons are Vista's style (vistaicons.py, Aero's and Basic's); the W2K sets (Classic's)
     # are still Apex99's drawings (w2kicons.py)
     import vistaicons
     def both(name, size, leaf):
@@ -1916,7 +1916,7 @@ def make_chime(path, rate=44100):
 
 
 def make_startup(path, rate=44100):
-    """ApexOS 2008's startup sound (original): in the manner of its time, a slow, glassy build rather than a
+    """ApexOS 2011's startup sound (original): in the manner of its time, a slow, glassy build rather than a
     chime - an airy E major pad breathes in, a harp-like arpeggio climbs through it (E B E G# B E), a second
     voice answers a third above, and it all opens out on a wide E add9 with bells on top and a low bloom,
     about four and a half seconds"""
@@ -2026,7 +2026,7 @@ def make_bubble(out, R=80):
 
 def make_user_pictures(root):
     """twenty account pictures (assets/userpics, square photos) -> USER1..20.AIM, 128x128 with rounded corners"""
-    # ApexOS 2008: the photos from Apex26, as Vista's were photos (the dog first: everyone's to start with)
+    # ApexOS 2011: the photos from Apex26, as Vista's were photos (the dog first: everyone's to start with)
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'userpics')
     files = sorted(f for f in os.listdir(src) if f.lower().endswith('.jpg'))
     N = 512
@@ -2171,7 +2171,7 @@ def main():
     make_chime(chime)
     mksounds.make_all(os.path.join(root, 'APEX', 'MEDIA'), chime)
     import mkschemes                                # Milestone 38's schemes, each with its startup sound
-    mkschemes.make(os.path.join(root, 'APEX', 'MEDIA'), ['APEX99', 'APEX2008'])     # Apex99's scheme, and ApexOS 2008's own (its default)
+    mkschemes.make(os.path.join(root, 'APEX', 'MEDIA'), ['APEX99', 'APEX2011'])     # Apex99's scheme, and ApexOS 2011's own (its default)
     import mkmusic
     make_sample_pictures(os.path.join(root, 'APEX', 'MEDIA', 'PICTURES'), os.path.join(root, 'APEX', 'WEB'))
     mkmusic.make_all(os.path.join(root, 'APEX', 'MEDIA', 'MUSIC'))

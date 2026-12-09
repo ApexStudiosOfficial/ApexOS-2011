@@ -1,5 +1,5 @@
 /*
- * vistacp.c - ApexOS 2008's new Control Panel pages, in Vista's manner: a pale blue task pane down the left
+ * vistacp.c - ApexOS 2011's new Control Panel pages, in Vista's manner: a pale blue task pane down the left
  * with its links, and the page on white with a big blue heading.
  *
  *   Network and Sharing Center   the map (this computer - the network - the Internet), the network's

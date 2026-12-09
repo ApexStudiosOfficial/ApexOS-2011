@@ -16,8 +16,8 @@ enum { GD_CLOCK, GD_CPU, GD_CALENDAR, GD_SLIDES, GD_COUNT };
 PCSTR const ShGadgetNames[GD_COUNT] = { "Clock", "CPU Meter", "Calendar", "Slide Show" };
 static const LONG GW[GD_COUNT] = { 130, 160, 130, 170 }, GH[GD_COUNT] = { 130, 104, 130, 128 };
 
-ULONG ShGadgetsShown = 1 | 4 | 8;     /* a bit per gadget (ApexOS 2008: the Clock, Calendar and Slide Show to start, as Vista's Sidebar) */
-BOOLEAN ShSidebar = TRUE;             /* ApexOS 2008: Vista's Sidebar, the glass column down the right that holds the gadgets */
+ULONG ShGadgetsShown = 1 | 4 | 8;     /* a bit per gadget (ApexOS 2011: the Clock, Calendar and Slide Show to start, as Vista's Sidebar) */
+BOOLEAN ShSidebar = TRUE;             /* ApexOS 2011: Vista's Sidebar, the glass column down the right that holds the gadgets */
 #define SIDEBAR_W 170
 LONG ShGadgetX[GD_COUNT], ShGadgetY[GD_COUNT];   /* 0,0: not placed yet */
 static ULONG CpuPct, MemPct;
@@ -158,7 +158,7 @@ static VOID PaintClock(PSURFACE s, RECT r)
         GdiLine(s, x0, y0, x1, y1, RGB(60, 70, 90));
         if (!(i % 3)) GdiLine(s, x0 + 1, y0, x1 + 1, y1, RGB(60, 70, 90));
     }
-    FontDraw(s, Apxw.FontSmall, cx - FontMeasure(Apxw.FontSmall, "ApexOS 2008") / 2, cy + R / 2, "ApexOS 2008", RGB(130, 140, 160));
+    FontDraw(s, Apxw.FontSmall, cx - FontMeasure(Apxw.FontSmall, "ApexOS 2011") / 2, cy + R / 2, "ApexOS 2011", RGB(130, 140, 160));
     TIME_FIELDS t;
     if (!HalQueryRealTimeClock(&t)) return;
     Hand(s, cx, cy, ((t.Hour % 12) * 60 + t.Minute) * 1024 / 720, R * 5 / 10, 3, RGB(30, 36, 50));

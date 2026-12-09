@@ -1,4 +1,4 @@
-"""vistaicons.py - ApexOS 2008's icons, drawn in the manner of Windows Vista's (its own drawings, not Vista's):
+"""vistaicons.py - ApexOS 2011's icons, drawn in the manner of Windows Vista's (its own drawings, not Vista's):
 richer, more lifelike objects in a gentle three-quarter view, glossy where they're glass or plastic, lit from
 above, with soft edges (no dark outlines), a bright rim of light along the top and a long, soft shadow.
 

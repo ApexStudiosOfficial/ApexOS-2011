@@ -1,5 +1,5 @@
 /*
- * dreamscene.c - Apex DreamScene (ApexOS 2008 Ultimate), after Vista Ultimate's Extra: the desktop background
+ * dreamscene.c - Apex DreamScene (ApexOS 2011 Ultimate), after Vista Ultimate's Extra: the desktop background
  * moves. The picture is drawn six per cent bigger and drifts slowly round inside the screen, a few times a
  * second, so the desktop seems to breathe. Right-click the desktop: Apex DreamScene. Only Ultimate has it.
  */

@@ -1,5 +1,5 @@
 /*
- * vistaacc.c - ApexOS 2008's new accessories, like Vista's:
+ * vistaacc.c - ApexOS 2011's new accessories, like Vista's:
  *
  *   Snipping Tool       New freezes the screen and whitens it; drag round what you want (or press Enter for the
  *                       whole screen, W for the front window). The snip opens in the tool's window: Save Snip

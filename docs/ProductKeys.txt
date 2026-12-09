@@ -1,8 +1,8 @@
-ApexOS 2008 product keys
+ApexOS 2011 product keys
 ========================
 
-ApexOS 2008 comes on one disc; the product key picks the edition, like Windows Vista's.
-Make more with tools/mkkeys.py product "ApexOS 2008 <edition>" [count].
+ApexOS 2011 comes on one disc; the product key picks the edition, like Windows Vista's.
+Make more with tools/mkkeys.py product "ApexOS 2011 <edition>" [count].
 
   Home Basic     the essentials, in ApexOS Basic: no Aero glass.
   Home Premium   Aero, Apex Media Center, the premium games.

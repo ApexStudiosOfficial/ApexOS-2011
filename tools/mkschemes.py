@@ -605,10 +605,10 @@ def apex99():
     return o
 
 
-# ---------------------------------------------------------------- ApexOS 2008 (Vista's era): its own default scheme
-def apex2008():
+# ---------------------------------------------------------------- ApexOS 2011 (Vista's era): its own default scheme
+def apex2011():
     """soft and airy: glassy tones that swell in rather than strike, a wide E major colour, breathy swishes.
-    No STARTUP here: ApexOS 2008's startup sound is fixed (MEDIA\\STARTUP.WAV, mkassets.py), like Vista's."""
+    No STARTUP here: ApexOS 2011's startup sound is fixed (MEDIA\\STARTUP.WAV, mkassets.py), like Vista's."""
     o = {}
     R = lambda s, m=0.45, sz=1.6: reverb(s, m, sz, 6500)
     def glass(f, dur=1.4, attack=0.03, decay=0.6, air=0.25):     # a soft-edged glass tone, slightly chorused
@@ -642,7 +642,7 @@ def apex2008():
     return o
 
 
-SCHEMES = {'APEX99': apex99, 'APEX2008': apex2008, 'FLUENT': fluent, 'PLAY': play, 'CLASSIC': classic, 'AERO': aero, 'METRO': metro, 'METRO15': metro15,
+SCHEMES = {'APEX99': apex99, 'APEX2011': apex2011, 'FLUENT': fluent, 'PLAY': play, 'CLASSIC': classic, 'AERO': aero, 'METRO': metro, 'METRO15': metro15,
            'SPACE': space, 'SEA': sea, 'FIELD': field}
 
 

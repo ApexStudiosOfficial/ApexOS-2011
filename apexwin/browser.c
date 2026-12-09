@@ -28,8 +28,8 @@ SHWINDOW BrowserWindow;
 #define LIVE_H     36                       /* the Apex Live Toolbar, when Apex Live put it in */
 static BOOLEAN LiveBarOn(VOID);
 static BOOLEAN LiveFocus;                   /* typing in its search box */
-#define INFO_H     24                       /* ApexOS 2008: XP SP2's Information Bar (a pop-up was blocked) */
-/* ApexOS 2008: Thundershock 7, with Aero - IE7's chrome: the round Back and Forward, the address with Refresh and Stop
+#define INFO_H     24                       /* ApexOS 2011: XP SP2's Information Bar (a pop-up was blocked) */
+/* ApexOS 2011: Thundershock 7, with Aero - IE7's chrome: the round Back and Forward, the address with Refresh and Stop
    beside it and the search box; the tabs under them with Home and Tools at the right; no menu bar */
 #define IE7_NAV    36
 #define IE7_TABS   30
@@ -91,7 +91,7 @@ static BOOLEAN AddressFocus;
 static WNODE *Focus;                        /* a form field */
 static WNODE *HotLink, *HotNode;
 static CHAR Status[300];
-static CHAR PopupBlocked[HTTP_URL_MAX];      /* ApexOS 2008: the pop-up the blocker stopped (the Information Bar shows) */
+static CHAR PopupBlocked[HTTP_URL_MAX];      /* ApexOS 2011: the pop-up the blocker stopped (the Information Bar shows) */
 static CHAR TitleBuf[200];
 static BOOLEAN CaretOn;
 static ULONGLONG CaretAt;
@@ -99,7 +99,7 @@ static LONG DragY0, DragScroll0;
 static WNODE *MenuSelect;
 
 /* ------------------------------------------------------------ built-in pages */
-static const char StartPage[] =                /* ApexOS 2008: the start page as a portal of 2003 would have built it */
+static const char StartPage[] =                /* ApexOS 2011: the start page as a portal of 2003 would have built it */
     "<html><head><title>Apex Online - Start Page</title><style>"
     "body{margin:0;background:#ffffff;font-family:Tahoma,Verdana,Arial,sans-serif;font-size:12px;color:#000}"
     "a{color:#0033cc}a:visited{color:#663399}td{font-size:12px}.bb td{font-size:11px}"
@@ -116,7 +116,7 @@ static const char StartPage[] =                /* ApexOS 2008: the start page as
     ".ft{font-size:10px;color:#666;text-align:center;padding:10px;border-top:1px solid #ccc}"
     "</style></head><body>"
     "<table width='100%' cellpadding=0 cellspacing=0 class=hd><tr>"
-    "<td style='padding:8px 12px'><span class=logo><b>Apex</b> Online</span><br><span style='font-size:11px;color:#c8d6ff'>Your start page for ApexOS 2008</span></td>"
+    "<td style='padding:8px 12px'><span class=logo><b>Apex</b> Online</span><br><span style='font-size:11px;color:#c8d6ff'>Your start page for ApexOS 2011</span></td>"
     "<td align=right style='padding:8px 12px;font-size:11px;color:#c8d6ff'>Welcome! <a href='https://html.duckduckgo.com/html/' style='color:#fff'>Search</a> | <a href='apex://start' style='color:#fff'>Home</a></td></tr></table>"
     "<div class=nav><a href='https://lite.cnn.com/'>News</a><a href='https://en.wikipedia.org/wiki/Main_Page'>Reference</a>"
     "<a href='https://www.gutenberg.org/'>Books</a><a href='https://news.ycombinator.com/'>Tech</a><a href='https://text.npr.org/'>Radio</a>"
@@ -125,7 +125,7 @@ static const char StartPage[] =                /* ApexOS 2008: the start page as
     "<td valign=top>"
     "<div class=srch><form action='https://html.duckduckgo.com/html/' method=get><b style='color:#003399'>Search the Web</b>&nbsp; "
     "<input type=text name=q size=36> <input type=submit value='Search'></form></div><br>"
-    "<span class=hl>Welcome to ApexOS 2008!</span><br>"
+    "<span class=hl>Welcome to ApexOS 2011!</span><br>"
     "<p style='font-size:12px'>Apex Thundershock 7 is ready to go. Type an address in the Address bar, search the Web above, "
     "or start with one of these sites.</p>"
     "<div class=box><div class=bh>Today's Picks</div><div class=bb>"
@@ -149,7 +149,7 @@ static const char StartPage[] =                /* ApexOS 2008: the start page as
     "Press <b>F5</b> to refresh a page.<br>Press <b>Alt+Left Arrow</b> to go back.<br>Press <b>Ctrl+L</b> to type an address.<br>"
     "Secure sites (https) work when they offer TLS 1.2.</div></div>"
     "</td></tr></table>"
-    "<div class=ft>&copy; 2008 ApexSoft. All rights reserved. | Apex Online</div>"
+    "<div class=ft>&copy; 2011 ApexSoft. All rights reserved. | Apex Online</div>"
     "</body></html>";
 
 static PCHAR BuildPage(PCSTR Title, PCSTR Heading, PCSTR Body, PCSTR Detail, PULONG Len)
@@ -948,7 +948,7 @@ static const struct { int Id; PCSTR Label; } TbBtns[] = {
     { 0, NULL }, { BR_SEARCH, "Search" },
 };
 #define TB_W 54
-/* ApexOS 2008 (Kid's Toy): IE6's buttons - the picture with its name to the right ("Back", "Search"), or the picture alone */
+/* ApexOS 2011 (Kid's Toy): IE6's buttons - the picture with its name to the right ("Back", "Search"), or the picture alone */
 static BOOLEAN Ie6(VOID) { return ShStyle == STYLE_LUNA; }
 static BOOLEAN Ie6Label(int id) { return id == BR_BACK || id == BR_SEARCH; }
 static LONG TbWidth(int id) { if (!Ie6()) return TB_W; return !id ? 8 : Ie6Label(id) ? 34 + FontMeasure(Apxw.FontUi, id == BR_BACK ? "Back" : "Search") + 8 : 38; }
@@ -2012,7 +2012,7 @@ static VOID Click(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
             m[k++] = (SH_MENU_ITEM){ "Refresh\tF5", CMD_REFRESH };
             break;
         case 3:
-            m[k++] = (SH_MENU_ITEM){ "ApexOS 2008 Start Page", CMD_HOME };
+            m[k++] = (SH_MENU_ITEM){ "ApexOS 2011 Start Page", CMD_HOME };
             m[k++] = (SH_MENU_ITEM){ NULL, 0 };
             for (ULONG j = 0; j < ARRAYSIZE(Engines) && k < ARRAYSIZE(m); j++) m[k++] = (SH_MENU_ITEM){ Engines[j].Name, CMD_ENGINE + 10 + (int)j };
             break;
@@ -2174,7 +2174,7 @@ static VOID MenuCommand(PSHWINDOW w, int Cmd)
     case CMD_OPTIONS: ShOpenWindow(&BrowserOptionsWindow); return;
     case CMD_ABOUT: {
         static PCSTR const ok[] = { "OK" };
-        ShMessageBox(w, "About " APP_NAME, APP_NAME "\nThe web browser of ApexOS 2008 (Apex Browser until Milestone 30)\n\n"
+        ShMessageBox(w, "About " APP_NAME, APP_NAME "\nThe web browser of ApexOS 2011 (Apex Browser until Milestone 30)\n\n"
                      "Tabs, CSS flex and grid, calc(), gradients and shadows, JavaScript, and secure sites over TLS 1.2.",
                      MB_ICON_INFO, ok, 1, 0, 0, NULL, NULL);
         return;

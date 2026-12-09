@@ -16,7 +16,7 @@
 #define SCHEME_COUNT    11
 #define SCHEME_ORIGINAL 0
 #define SCHEME_FLUENT   2                   /* Classic Y2K: Apex99's sounds (slot 2, MEDIA\\APEX99) */
-#define SCHEME_KIDSTOY  6                   /* the default: ApexOS 2008's own (slot 6, MEDIA\\APEX2008; Kid's Toy's place in 2003) */
+#define SCHEME_KIDSTOY  6                   /* the default: ApexOS 2011's own (slot 6, MEDIA\\APEX2011; Kid's Toy's place in 2003) */
 #define SCHEME_METRO15  8                   /* Apex Plus's */
 #define SRC_NONE        3                   /* "(None)" */
 #define IsFileScheme(i) ((i) < SCHEME_COUNT && (i) != SRC_NONE)
@@ -29,8 +29,8 @@ typedef struct _SND_EVENT {
 } SND_EVENT;
 
 static const SND_EVENT Events[SND_COUNT] = {
-    { "Start ApexOS 2008", L"STARTUP", NULL },           /* fixed: not in the list (see ShPlaySound) */
-    { "Exit ApexOS 2008", L"SHUTDOWN", "ApexOS 2008" },
+    { "Start ApexOS 2011", L"STARTUP", NULL },           /* fixed: not in the list (see ShPlaySound) */
+    { "Exit ApexOS 2011", L"SHUTDOWN", "ApexOS 2011" },
     { "Critical Stop", L"CRITICAL", NULL },
     { "Exclamation", L"EXCLAIM", NULL },
     { "Asterisk", L"ASTERISK", NULL },
@@ -45,8 +45,8 @@ static const SND_EVENT Events[SND_COUNT] = {
     { "Menu Popup", L"MENU", NULL },
     { "Open Program", L"OPEN", NULL },
     { "Close Program", L"CLOSE", NULL },
-    { "ApexOS 2008 Logon", L"LOGON", NULL },
-    { "ApexOS 2008 Logoff", L"LOGOFF", NULL },
+    { "ApexOS 2011 Logon", L"LOGON", NULL },
+    { "ApexOS 2011 Logoff", L"LOGOFF", NULL },
 };
 
 /* the order the Sound window lists them in (the startup sound isn't one you can change) */
@@ -61,12 +61,12 @@ static ULONG PosOf(ULONG Ev) { for (ULONG i = 0; i < LISTED; i++) if (Order[i] =
 static const struct { PCSTR Name; PCWSTR Folder; } Schemes[SCHEME_COUNT] = {
     { "ApexOS Original", MEDIA_DIR L"APEX" }, { "Space", MEDIA_DIR L"SPACE" }, { "Classic Y2K", MEDIA_DIR L"APEX99" },
     { "No Sounds", NULL }, { "Fluent (Default)", MEDIA_DIR L"FLUENT" }, { "Metro", MEDIA_DIR L"METRO" },
-    { "ApexOS 2008 Default", MEDIA_DIR L"APEX2008" }, { "Aero", MEDIA_DIR L"AERO" }, { "Metro 2015", SH_PLUS_FOLDER L"\\Sounds" },
+    { "ApexOS 2011 Default", MEDIA_DIR L"APEX2011" }, { "Aero", MEDIA_DIR L"AERO" }, { "Metro 2015", SH_PLUS_FOLDER L"\\Sounds" },
     { "Underwater", MEDIA_DIR L"SEA" }, { "Field", MEDIA_DIR L"FIELD" },
 };
 
 /* is the scheme there to pick? (Metro 2015 comes with Apex Plus's themes) */
-static BOOLEAN SchemeOffered(ULONG i) { return i == 2 || i == 3 || i == 6; }   /* (ApexOS 2008: Kid's Toy's, Classic Y2K's, or none) */
+static BOOLEAN SchemeOffered(ULONG i) { return i == 2 || i == 3 || i == 6; }   /* (ApexOS 2011: Kid's Toy's, Classic Y2K's, or none) */
 
 /* which scheme's file each event plays (SRC_NONE = silent) */
 static UCHAR Map[SND_COUNT];
@@ -144,7 +144,7 @@ static VOID PlayFrom(ULONG Src, ULONG Ev)
    that scheme has none here (Metro 2015 without Apex Plus) */
 static ULONG StartupSource(VOID)
 {
-    /* ApexOS 2008: like Vista's, the startup sound is fixed - MEDIA\STARTUP.WAV, whatever the scheme; the only
+    /* ApexOS 2011: like Vista's, the startup sound is fixed - MEDIA\STARTUP.WAV, whatever the scheme; the only
        choice is whether it plays (Sounds: "Play ApexOS Startup sound") */
     return SCHEME_ORIGINAL;
 }
@@ -256,7 +256,7 @@ VOID ShSoundsForTheme(ULONG Theme)
 {
     if (Theme >= SH_THEME_COUNT) return;
     ULONG Style = ShThemes[Theme].Style;
-    ULONG want = Style == STYLE_CLASSIC ? 2 : SCHEME_KIDSTOY;          /* ApexOS 2008: its own scheme with Aero and Basic, Apex99's with Classic */
+    ULONG want = Style == STYLE_CLASSIC ? 2 : SCHEME_KIDSTOY;          /* ApexOS 2011: its own scheme with Aero and Basic, Apex99's with Classic */
     if (Style == STYLE_METRO && ShThemes[Theme].Look == LOOK_METRO10 && SchemeOffered(SCHEME_METRO15)) want = SCHEME_METRO15;   /* Metro 2015's look */
     ULONG m = MatchingScheme(Map);
     /* hand-picked, No Sounds, or a scheme that isn't a family's (Original, Space, Underwater, Field): left alone */
@@ -417,7 +417,7 @@ static RECT NameRect(RECT c) { RECT l = ListRect(c); return MakeRect(l.left, l.b
 static RECT BrowseRect(RECT c) { RECT n = NameRect(c); return MakeRect(n.right + 8, n.top - 1, 75, 23); }
 static RECT TestRect(RECT c) { RECT l = ListRect(c); return MakeRect(l.right - 26, l.bottom + 23, 26, 23); }
 static RECT SchemeRect(RECT c) { RECT l = ListRect(c); return MakeRect(l.left, l.bottom + 70, l.right - l.left, 21); }
-static RECT StartChk(RECT c) { RECT l = ListRect(c); return MakeRect(l.left, l.bottom + 98, 0, 0); }   /* ApexOS 2008 */
+static RECT StartChk(RECT c) { RECT l = ListRect(c); return MakeRect(l.left, l.bottom + 98, 0, 0); }   /* ApexOS 2011 */
 static RECT VolGroup(RECT c) { RECT l = ListRect(c); return MakeRect(l.left, l.bottom + 128, l.right - l.left, 76); }
 static RECT VolTrack(RECT c) { RECT g = VolGroup(c); return MakeRect(g.left + 70, g.top + 16, g.right - g.left - 120, 22); }
 static RECT TrayRect(RECT c) { RECT g = VolGroup(c); return MakeRect(g.left + 12, g.top + 50, 0, 0); }
@@ -631,7 +631,7 @@ static VOID ClickSounds(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
     else if (id == EL_TEST) PlayPending(SelEvent);
     else if (id == EL_SCHEME) {
         ULONG cur = MatchingScheme(Pending);
-        m[0] = (SH_MENU_ITEM){ "ApexOS 2008 Default", CMD_SCHEME + SCHEME_KIDSTOY, FALSE, cur == SCHEME_KIDSTOY, .Radio = TRUE };
+        m[0] = (SH_MENU_ITEM){ "ApexOS 2011 Default", CMD_SCHEME + SCHEME_KIDSTOY, FALSE, cur == SCHEME_KIDSTOY, .Radio = TRUE };
         m[1] = (SH_MENU_ITEM){ "Classic Y2K", CMD_SCHEME + SCHEME_FLUENT, FALSE, cur == SCHEME_FLUENT, .Radio = TRUE };
         m[2] = (SH_MENU_ITEM){ "No Sounds", CMD_SCHEME + SRC_NONE, FALSE, cur == SRC_NONE, .Radio = TRUE };
         RECT r = SchemeRect(c);

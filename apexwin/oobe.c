@@ -1,7 +1,7 @@
 /*
- * ApexOS 2008 - the OOBE ("out-of-box experience"), Vista's "Set Up ApexOS"
+ * ApexOS 2011 - the OOBE ("out-of-box experience"), Vista's "Set Up ApexOS"
  *
- * The first time an installed ApexOS 2008 starts, before anyone has an account, a window titled "Set Up ApexOS"
+ * The first time an installed ApexOS 2011 starts, before anyone has an account, a window titled "Set Up ApexOS"
  * sits over the aurora and asks, a page at a time:
  *
  *   Choose a user name and picture     the name, a password (typed twice) and a picture
@@ -54,7 +54,7 @@ static VOID ComputerName(PCHAR Out, ULONG Size)
         if (ch >= 'a' && ch <= 'z') ch -= 32;
         if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) Out[n++] = ch;
     }
-    if (!n) { strncpy(Out, "APEX2008", Size - 4); n = (ULONG)strlen(Out); }
+    if (!n) { strncpy(Out, "APEX2011", Size - 4); n = (ULONG)strlen(Out); }
     strcpy(Out + n, "-PC");
 }
 
@@ -180,7 +180,7 @@ static VOID Paint(PSHWINDOW w, PSURFACE s, RECT c)
         break;
     }
     case P_THANKS: {
-        ShDrawWrapped(s, Apxw.FontUi, bd.left, bd.top + 20, bd.right - bd.left, "Your computer is ready to use. Click Start to begin using ApexOS 2008.", RGB(30, 30, 30), 3);
+        ShDrawWrapped(s, Apxw.FontUi, bd.left, bd.top + 20, bd.right - bd.left, "Your computer is ready to use. Click Start to begin using ApexOS 2011.", RGB(30, 30, 30), 3);
         PAPXIMAGE orb = Apxw.OrbBig ? Apxw.OrbBig : Apxw.Logo;
         if (orb) GdiDrawImageScaled(s, orb, MakeRect((bd.left + bd.right) / 2 - 56, bd.top + 70, 112, 112), 255);
         break;

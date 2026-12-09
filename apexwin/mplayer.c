@@ -35,7 +35,7 @@ static CHAR TitleBuf[120];
 enum {
     MP_PLAY = EL_FIRST, MP_STOP, MP_PREV, MP_NEXT, MP_SHUFFLE, MP_REPEAT, MP_MUTE, MP_VOLUME, MP_SEEK, MP_ADD, MP_VIS,
     MP_PAUSE, MP_REW, MP_FF, MP_MBAR,       /* + the menu bar's title */
-    MP_TAB = 60,                             /* ApexOS 2008: Media Player 11's tabs */
+    MP_TAB = 60,                             /* ApexOS 2011: Media Player 11's tabs */
     MP_ROW = 100,
 };
 enum { MC_PLAY = 1, MC_REMOVE, MC_BARS, MC_WAVE, MC_AMBIENCE, MC_OPEN, MC_CLOSE, MC_SHUFFLE, MC_REPEAT, MC_PLAYPAUSE, MC_STOP,
@@ -180,7 +180,7 @@ static VOID LoadSampleMusic(VOID)
         HANDLE h;
         if (!NT_SUCCESS(ZwOpenFile(&h, samples[i].File, 0))) continue;
         ZwClose(h);
-        AddTrack(samples[i].File, samples[i].Title, "ApexOS 2008 Sample Music");
+        AddTrack(samples[i].File, samples[i].Title, "ApexOS 2011 Sample Music");
     }
 }
 
@@ -314,7 +314,7 @@ static RECT MenuRect(RECT c, int i)
     for (int k = 0; k < i; k++) x += FontMeasure(Apxw.FontUi, MbNames[k]) + 14;
     return MakeRect(x, c.top + 1, FontMeasure(Apxw.FontUi, MbNames[i]) + 14, MENU_H - 2);
 }
-/* ApexOS 2008: with Aero, Media Player 11 - black glass: the tabs across the top (Now Playing, Library, Rip, Burn, Sync,
+/* ApexOS 2011: with Aero, Media Player 11 - black glass: the tabs across the top (Now Playing, Library, Rip, Burn, Sync,
    Online Stores), the picture or the library, and the controls at the bottom round a big Play button */
 #define W11_TOP  38
 #define W11_CTRL 66
@@ -894,7 +894,7 @@ static VOID Menu(PSHWINDOW w, int Cmd)
     case MC_MUTE: Muted = !Muted; Control(AUD_STREAM_VOLUME, StreamVolume()); ShInvalidateWindow(w); return;
     case MC_ABOUT: {
         static PCSTR const ok[] = { "OK" };
-        ShMessageBox(w, "About Media Player", "Media Player\nVersion 6.4 for ApexOS 2008\n\nCopyright (C) 1999 ApexSoft", MB_ICON_INFO, ok, 1, 0, 0, NULL, NULL);
+        ShMessageBox(w, "About Media Player", "Media Player\nVersion 6.4 for ApexOS 2011\n\nCopyright (C) 1999 ApexSoft", MB_ICON_INFO, ok, 1, 0, 0, NULL, NULL);
         return;
     }
     }

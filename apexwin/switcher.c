@@ -8,7 +8,7 @@
  *   Metro     big thumbnails across a dimmed screen, each titled, a white frame round the chosen
  *             one (Windows 10)
  *   Fluent    the same on a rounded dark panel with rounded thumbnails (Windows 11)
- * ApexOS 2008 adds Vista's Flip 3D for Win+Tab with Aero (below).
+ * ApexOS 2011 adds Vista's Flip 3D for Win+Tab with Aero (below).
  * Tab and Shift+Tab (or the arrow keys) move; Esc cancels; a click picks.
  *
  * ShWindowThumbnail draws a window (frame and all) off screen and shrinks it, for these and for
@@ -155,7 +155,7 @@ static VOID PaintModern(PSURFACE s)
     }
 }
 
-/* ------------------------------------------------------------ Flip 3D (ApexOS 2008)
+/* ------------------------------------------------------------ Flip 3D (ApexOS 2011)
  * Win+Tab, with Aero: the screen dims and the windows stand in a row going back into the distance, turned a
  * little, the chosen one at the front. Tab (or the arrows, or the wheel) brings the next one forward; let go
  * of the Windows key to switch to it. */
