@@ -2,7 +2,7 @@
  * xpextras.c - ApexOS 2011's XP-era extras:
  *
  *   Apex Update (wuapp.exe)          checks for updates over the Internet, like Windows Update
- *   Security Center (wscui.cpl)      XP SP2's: the firewall, Automatic Updates and virus protection at a glance
+ *   Action Center (wscui.cpl)        Windows 7's: Security and Maintenance, and what needs you
  *   Help and Support (helpctr.exe)   XP's blue Help and Support Center: topics, tasks and articles
  *   Tour (tourstart.exe)             "Take a tour of ApexOS 2011", offered in a balloon the first time you log on
  *
@@ -174,75 +174,106 @@ VOID XpSetAutoUpdates(BOOLEAN On)
     IoWriteWholeFile(L"C:\\ApexOS\\AUTOUPD.INI", t, (ULONG)n);
 }
 
-/* ================================================================ Security Center */
-enum { SC_ROW = EL_FIRST, SC_MANAGE = EL_FIRST + 10, SC_RES = EL_FIRST + 20 };
+/* ================================================================ Action Center (ApexOS 2011; Security Center before) */
+/* Windows 7's: "Review recent messages and resolve problems" - Security and Maintenance, each a list of
+   what's being looked after, a coloured bar down the left of anything that needs you (red: important,
+   yellow: worth doing) with a button to fix it */
+enum { SC_ROW = EL_FIRST, SC_MANAGE = EL_FIRST + 10, SC_RES = EL_FIRST + 20, SC_FIX = EL_FIRST + 30 };
 #define SC_PANE 200
-static RECT ScRow(RECT c, int i) { return MakeRect(c.left + SC_PANE + 20, c.top + 84 + i * 58, c.right - c.left - SC_PANE - 40, 50); }
-static RECT ScManage(RECT c, int i) { return MakeRect(c.left + 36, c.top + 20 + i * 24, SC_PANE - 44, 18); }
-static RECT ScRes(RECT c, int i) { return MakeRect(c.left + 14, c.top + 192 + i * 22, SC_PANE - 20, 18); }
-static PCSTR const ScManageNames[4] = { "Apex Firewall", "Automatic Updates", "Apex Defender", "Internet Options" };
-static PCSTR const ScResNames[3] = { "Get the latest security information", "Check for updates", "Get help about Security Center" };
+#define SC_ROWS 8
+static RECT ScManage(RECT c, int i) { return MakeRect(c.left + 14, c.top + 16 + i * 22, SC_PANE - 20, 18); }
+static RECT ScRes(RECT c, int i) { return MakeRect(c.left + 14, c.bottom - 82 + i * 22, SC_PANE - 20, 18); }
+static PCSTR const ScManageNames[5] = { "Control Panel Home", "Change Apex Firewall settings", "Change Apex Update settings", "Apex Defender", "View performance information" };
+static PCSTR const ScResNames[3] = { "Backup and Restore", "Apex Update", "Troubleshooting" };
+/* the rows: 0-3 Security, 4-6 Maintenance */
+static int ScState(int i)           /* 0 fine, 1 worth doing (yellow), 2 important (red) */
+{
+    switch (i) {
+    case 0: return NetFwEnabled ? 0 : 2;
+    case 1: return AuAuto ? 0 : 2;
+    case 2: return SecRealTimeOn() ? 0 : 2;
+    case 5: return ShHaveBackup() ? 0 : 1;
+    }
+    return 0;
+}
+static RECT ScRow(RECT c, int i) { LONG y = c.top + 92 + i * 46 + (i >= 4 ? 34 : 0); return MakeRect(c.left + SC_PANE + 24, y, c.right - c.left - SC_PANE - 48, 42); }
+static RECT ScFix(RECT c, int i) { RECT r = ScRow(c, i); return MakeRect(r.right - 150, r.top + 9, 140, 24); }
 
 static VOID ScPaint(PSHWINDOW w, PSURFACE s, RECT c)
 {
-    /* ApexOS 2011: Vista's Security Center - the pale task pane, and a bar for each essential, its state in colour */
     GdiFillRect(s, c, WHITE);
     RECT pane = MakeRect(c.left, c.top, SC_PANE, c.bottom - c.top);
-    GdiGradientRect(s, pane, RGB(225, 237, 252), RGB(196, 216, 242));
-    for (int i = 0; i < 4; i++) {
+    GdiGradientRect(s, pane, RGB(232, 242, 252), RGB(206, 224, 246));
+    for (int i = 0; i < 5; i++) {
         RECT r = ScManage(c, i);
-        BOOLEAN hot = w->Hot == SC_MANAGE + i;
-        GdiDrawImageScaled(s, i == 2 ? ShIcons.Security16 : i == 3 ? ShIcons.Browser16 : ShIcons.Shield16, MakeRect(r.left - 22, r.top + 1, 16, 16), 255);
-        FontDrawFit(s, Apxw.FontUi, r.left, r.top + 13, ScManageNames[i], hot ? RGB(51, 153, 255) : RGB(0, 102, 204), r.right - r.left);
+        FontDrawFit(s, Apxw.FontUi, r.left, r.top + 13, ScManageNames[i], w->Hot == SC_MANAGE + i ? RGB(51, 153, 255) : RGB(0, 102, 204), r.right - r.left);
     }
-    FontDraw(s, Apxw.FontUiBold, pane.left + 14, c.top + 180, "See also", RGB(30, 57, 91));
+    FontDraw(s, Apxw.FontUi, pane.left + 14, c.bottom - 92, "See also", RGB(30, 57, 91));
     for (int i = 0; i < 3; i++) {
         RECT r = ScRes(c, i);
         FontDrawFit(s, Apxw.FontUi, r.left, r.top + 13, ScResNames[i], w->Hot == SC_RES + i ? RGB(51, 153, 255) : RGB(0, 102, 204), r.right - r.left);
     }
-    LONG x = c.left + SC_PANE + 20;
-    if (ShIcons.Shield) GdiDrawImageScaled(s, ShIcons.Shield, MakeRect(x, c.top + 16, 40, 40), 255);
-    FontDraw(s, Apxw.FontDisplay, x + 50, c.top + 40, "Security essentials", RGB(0, 51, 153));
-    FontDrawFit(s, Apxw.FontUi, x + 50, c.top + 60, "To help protect your computer, make sure the four security essentials below are marked On or OK.",
-                RGB(90, 100, 120), c.right - x - 70);
-    BOOLEAN on[4] = { NetFwEnabled, AuAuto, SecRealTimeOn(), TRUE };
-    static PCSTR const names[4] = { "Firewall", "Automatic updating", "Malware protection", "Other security settings" };
-    static PCSTR const okText[4] = { "Apex Firewall is actively protecting your computer.", "Apex Update installs the latest updates as they come out.",
-                                     "Apex Defender is protecting your computer from viruses and spyware.", "Internet security settings and User Account Control are set to the recommended levels." };
-    static PCSTR const offText[4] = { "Apex Firewall is off: other computers can reach this one freely.", "Automatic updating is off: updates aren't installed.",
-                                      "Apex Defender's real-time protection is off.", "" };
-    for (int i = 0; i < 4; i++) {
+    LONG x = c.left + SC_PANE + 24;
+    FontDraw(s, ShHeadingFont(), x, c.top + 36, "Review recent messages and resolve problems", RGB(30, 57, 145));
+    int need = 0;
+    for (int i = 0; i < 7; i++) if (ScState(i)) need++;
+    CHAR sub[96];
+    if (need) _snprintf(sub, sizeof(sub), "Action Center has found %d issue%s for you to review.", need, need == 1 ? "" : "s");
+    else _snprintf(sub, sizeof(sub), "No issues have been detected by Action Center.");
+    FontDrawFit(s, Apxw.FontUi, x, c.top + 58, sub, RGB(90, 100, 120), c.right - x - 24);
+    static PCSTR const heads[2] = { "Security", "Maintenance" };
+    for (int h = 0; h < 2; h++) {
+        LONG y = ScRow(c, h ? 4 : 0).top - 10;
+        LONG tw = FontDraw(s, Apxw.FontUiBold, x, y, heads[h], RGB(30, 57, 91));
+        GdiFillRect(s, MakeRect(x + tw + 10, y - 4, c.right - x - tw - 34, 1), RGB(214, 222, 234));
+    }
+    static PCSTR const names[7] = { "Network firewall", "Apex Update", "Virus protection", "User Account Control",
+                                    "Check for solutions to problem reports", "Back up your files", "Troubleshooting" };
+    static PCSTR const okText[7] = { "Apex Firewall is actively protecting your computer.", "Apex Update installs updates as they come out.",
+                                     "Apex Defender reports that it is up to date and virus scanning is on.", "UAC will notify you when programs try to make changes to the computer.",
+                                     "Reliability Monitor keeps a record of problems and how stable the computer has been.", "Your files were last backed up to C:\\Backup.",
+                                     "Find and fix common problems with programs, the network, sound and the display." };
+    static PCSTR const badText[7] = { "Apex Firewall is turned off.", "Apex Update is turned off.", "Apex Defender's real-time protection is off.", "",
+                                      "", "Your files are not being backed up.", "" };
+    static PCSTR const fixText[7] = { "Turn on now", "Turn on now", "Turn on now", "", "", "Set up backup", "" };
+    for (int i = 0; i < 7; i++) {
         RECT r = ScRow(c, i);
-        GdiGradientRect(s, MakeRect(r.left, r.top, r.right - r.left, 22), on[i] ? RGB(236, 248, 232) : RGB(254, 236, 230), on[i] ? RGB(214, 238, 206) : RGB(248, 208, 196));
-        GdiFillRect(s, MakeRect(r.left, r.top + 21, r.right - r.left, 1), on[i] ? RGB(150, 200, 130) : RGB(220, 130, 110));
-        FontDraw(s, Apxw.FontUiBold, r.left + 8, r.top + 16, names[i], BLACK);
-        PCSTR t = i == 3 ? "OK" : on[i] ? "On" : "Off";
-        ULONG col = on[i] ? RGB(30, 130, 40) : RGB(200, 40, 20);
-        GdiRoundRect(s, MakeRect(r.right - 70, r.top + 6, 10, 10), 5, on[i] ? RGB(120, 220, 110) : RGB(250, 110, 90), col);
-        FontDraw(s, Apxw.FontUiBold, r.right - 54, r.top + 16, t, col);
-        FontDrawFit(s, Apxw.FontUi, r.left + 8, r.top + 38, on[i] ? okText[i] : offText[i], RGB(40, 40, 40), r.right - r.left - 16);
+        int st = ScState(i);
+        if (st) {
+            ULONG bar = st == 2 ? RGB(204, 40, 30) : RGB(236, 180, 20), fill = st == 2 ? RGB(253, 238, 236) : RGB(255, 250, 230);
+            GdiFillRect(s, r, fill);
+            GdiFillRect(s, MakeRect(r.left, r.top, 6, r.bottom - r.top), bar);
+            ShDrawButton(s, ScFix(c, i), fixText[i], w->Hot == SC_FIX + i, w->Pressed == SC_FIX + i);
+        }
+        FontDraw(s, Apxw.FontUiBold, r.left + 16, r.top + 17, names[i], BLACK);
+        FontDrawFit(s, Apxw.FontUi, r.left + 16, r.top + 35, st ? badText[i] : okText[i], RGB(60, 60, 60), r.right - r.left - (st ? 180 : 24));
+        if (!st) FontDraw(s, Apxw.FontUiBold, r.right - 40, r.top + 17, "On", RGB(30, 130, 40));
     }
 }
 static int ScHit(PSHWINDOW w, LONG x, LONG y, RECT c)
 {
     UNREFERENCED_PARAMETER(w);
-    for (int i = 0; i < 4; i++) { RECT r = ScManage(c, i); if (PtInRect(&r, x, y)) return SC_MANAGE + i; }
-    for (int i = 0; i < 3; i++) { RECT r = ScRes(c, i); if (PtInRect(&r, x, y)) return SC_RES + i; }
+    for (int i = 0; i < 5; i++) { RECT r = ScManage(c, i); r.right = r.left + FontMeasure(Apxw.FontUi, ScManageNames[i]) + 4; if (PtInRect(&r, x, y)) return SC_MANAGE + i; }
+    for (int i = 0; i < 3; i++) { RECT r = ScRes(c, i); r.right = r.left + FontMeasure(Apxw.FontUi, ScResNames[i]) + 4; if (PtInRect(&r, x, y)) return SC_RES + i; }
+    for (int i = 0; i < 7; i++) if (ScState(i)) { RECT r = ScFix(c, i); if (PtInRect(&r, x, y)) return SC_FIX + i; }
     return 0;
 }
 static VOID ScClick(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
 {
     UNREFERENCED_PARAMETER(x); UNREFERENCED_PARAMETER(y); UNREFERENCED_PARAMETER(Dbl);
     switch (id) {
-    case SC_MANAGE: ShOpenWindow(&FirewallWindow); break;
-    case SC_MANAGE + 1: case SC_RES + 1: ShOpenWindow(&ApexUpdateWindow); break;
-    case SC_MANAGE + 2: ShOpenWindow(&SecurityWindow); break;
-    case SC_MANAGE + 3: ShLaunch("iexplore.exe"); break;
-    case SC_RES: ShLaunch("iexplore.exe"); break;
-    case SC_RES + 2: ShOpenWindow(&HelpCenterWindow); break;
+    case SC_MANAGE: ShOpenWindow(&ControlPanelWindow); break;
+    case SC_MANAGE + 1: case SC_FIX: ShOpenWindow(&FirewallWindow); break;
+    case SC_MANAGE + 2: case SC_FIX + 1: case SC_RES + 1: ShOpenWindow(&ApexUpdateWindow); break;
+    case SC_MANAGE + 3: case SC_FIX + 2: ShOpenWindow(&SecurityWindow); break;
+    case SC_MANAGE + 4: ShOpenWindow(&VistaCpWindows[VC_PERF]); break;
+    case SC_RES: case SC_FIX + 5: ShOpenWindow(&VistaCpWindows[VC_BACKUP]); break;
+    case SC_RES + 2: ShLaunch("troubleshoot.cpl"); break;
     }
     ShInvalidateWindow(w);
 }
+/* how many things want attention: the taskbar's flag shows it (ApexOS 2011) */
+int ShActionCenterIssues(VOID) { int n = 0; for (int i = 0; i < 7; i++) if (ScState(i) == 2) n++; return n; }
 static VOID ScTick(PSHWINDOW w)
 {
     static BOOLEAN f, a, r;
@@ -465,7 +496,7 @@ VOID XpExtrasInitialize(VOID)
     w->Paint = AuPaint; w->HitTest = AuHit; w->Click = AuClick; w->Tick = AuTick;
     ShRegisterWindow(w);
     w = &SecurityCenterWindow;
-    Setup(w, "Security Center", ShIcons.Shield16, 700, 400);
+    Setup(w, "Action Center", ShIcons.Shield16, 800, 520);
     w->Paint = ScPaint; w->HitTest = ScHit; w->Click = ScClick; w->Tick = ScTick;
     ShRegisterWindow(w);
     w = &HelpCenterWindow;

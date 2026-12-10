@@ -21,7 +21,7 @@
 typedef enum {
     HP_NONE, HP_DESKTOP, HP_DESKICON, HP_TASKBAR, HP_ORB, HP_TASKBTN, HP_SHOWDESK, HP_MENU, HP_MENU_ITEM,
     HP_WIN_TITLE, HP_WIN_CLOSE, HP_WIN_MAX, HP_WIN_MIN, HP_WIN_CLIENT, HP_WIN_EDGE, HP_POPUP, HP_SUBPOPUP,
-    HP_SPEAKER, HP_VOLUME, HP_NETTRAY, HP_APPTRAY, HP_BALLOON,
+    HP_SPEAKER, HP_VOLUME, HP_NETTRAY, HP_FLAGTRAY, HP_APPTRAY, HP_BALLOON,
     HP_CLOCK, HP_GADGET, HP_ACTION, HP_PREVIEW, HP_SNAPLAYOUT, HP_BATTRAY, HP_BATFLY, HP_NETFLY,
 } HIT_PART;
 
@@ -152,7 +152,14 @@ static int SnapKind;                         /* 0 none, 1 left, 2 right, 3 maxim
 static HIT LastClick;
 static ULONGLONG LastClickTime;
 static int IconSelected = -1;              /* desktop icon index */
-static BOOLEAN FromDisc;                    /* running from the ApexOS disc (Setup is offered) */
+static BOOLEAN FromDisc;
+PAPXFONT ShHeadingFont(VOID)
+{
+    static PAPXFONT f;
+    static BOOLEAN tried;
+    if (!tried) { tried = TRUE; f = FontLoadFile(L"\\SystemRoot\\FONTS\\APXHEAD.FNT"); }
+    return f ? f : Apxw.FontDisplay;
+}                    /* running from the ApexOS disc (Setup is offered) */
 CHAR ShUserName[64], ShComputerName[64] = "APEXOS-PC";
 CHAR ShOwnerName[64], ShOrgName[64], ShWorkgroup[32] = "WORKGROUP";
 static BOOLEAN ShiftDown, CtrlDown, AltDown, CapsLock, RightCtrlDown, WinDown, WinCombo;
@@ -723,7 +730,7 @@ static VOID ShComputeColors(VOID)
     }
     ULONG i = ShSettings.Intensity;
     ULONG a = ShSettings.Transparency ? 40 + i * 13 / 10 : 235;            /* 40..170 */
-    if (t->Basic) { a = 255; bar = RGB(12, 14, 18); }                    /* ApexOS Basic: nothing see-through */
+    if (t->Basic) { a = 255; bar = RGB(74, 104, 142); }                  /* ApexOS Basic: nothing see-through - ApexOS 2011: a slate-blue taskbar, not 2008's black */
     ShColors.GlassActive = (a << 24) | (tint & 0xFFFFFF);
     ShColors.GlassInactive = ((a * 3 / 4) << 24) | (ShMix(tint, RGB(200, 210, 220), 110) & 0xFFFFFF);
     ULONG ta = t->Basic ? 255 : ShSettings.Transparency ? 110 + i * 7 / 10 : 245;
@@ -1141,6 +1148,29 @@ static RECT NetTrayRect(VOID)
     if (!(NetState.Present || NfTrayVisible()) || !(ShTaskbar.Speaker || ShTaskbar.Clock)) return MakeRect(right, TbY(), 0, 0);
     return MakeRect(right - 30, TbY() + (TbH() - 28) / 2, 28, 28);
 }
+/* ApexOS 2011: Action Center's flag, left of the network (a red cross on it when something important needs you) */
+static RECT FlagTrayRect(VOID)
+{
+    RECT nt = NetTrayRect();
+    LONG right = nt.right > nt.left ? nt.left : nt.left - 2;
+    if (!(ShTaskbar.Speaker || ShTaskbar.Clock) || ShSetupMode || ShStyle != STYLE_AERO) return MakeRect(right, TbY(), 0, 0);
+    return MakeRect(right - 28, TbY() + (TbH() - 28) / 2, 26, 28);
+}
+static VOID DrawFlag(PSURFACE s, LONG x, LONG y, ULONG Ink, BOOLEAN Issue)
+{
+    GdiFillRect(s, MakeRect(x + 2, y + 1, 2, 15), Ink);                          /* the pole */
+    for (int r = 0; r < 8; r++) {                                                  /* the flag, a little wavy */
+        LONG off = r < 4 ? 0 : 1;
+        GdiFillRect(s, MakeRect(x + 4, y + 1 + r + off, 10, 1), Ink);
+    }
+    if (Issue) {
+        GdiRoundRect(s, MakeRect(x + 8, y + 8, 10, 10), 5, RGB(240, 80, 60), RGB(190, 20, 10));
+        for (int k = 0; k < 4; k++) {
+            GdiFillRect(s, MakeRect(x + 11 + k, y + 11 + k, 1, 1), RGB(255, 255, 255));
+            GdiFillRect(s, MakeRect(x + 14 - k, y + 11 + k, 1, 1), RGB(255, 255, 255));
+        }
+    }
+}
 static BOOLEAN NetFlyOpen, BatFlyOpen;
 static RECT NetFlyRect(VOID) { return NfRect(NetTrayRect(), ShTaskbar.Top, W, ShTaskbar.Top ? TbY() + TbH() : TbY()); }
 static RECT BatFlyRect(VOID) { return PwFlyRect(BatTrayRect(), ShTaskbar.Top, W, ShTaskbar.Top ? TbY() + TbH() : TbY()); }
@@ -1181,7 +1211,7 @@ static VOID AppTrayDraw(PSURFACE s, int n, RECT r) { int k = W32TrayCount(); if 
 static VOID AppTrayMouse(int n, UINT Msg) { int k = W32TrayCount(); if (n < k) W32TrayMouse(n, Msg); else WowTrayMouse(n - k, Msg); }
 static RECT AppTrayRect(int i)
 {
-    RECT nt = NetTrayRect();
+    RECT nt = FlagTrayRect();
     LONG right = nt.right > nt.left ? nt.left : nt.left - 2;
     if (!(ShTaskbar.Speaker || ShTaskbar.Clock)) return MakeRect(right, TbY(), 0, 0);
     return MakeRect(right - 26 * (i + 1), TbY() + (TbH() - 28) / 2, 26, 28);
@@ -1189,7 +1219,7 @@ static RECT AppTrayRect(int i)
 static LONG TrayLeft(VOID)
 {
     int n = AppTrayCount();
-    return n ? AppTrayRect(n - 1).left : NetTrayRect().left;
+    return n ? AppTrayRect(n - 1).left : FlagTrayRect().left;
 }
 
 /* balloon notifications (Shell_NotifyIcon's NIF_INFO) above the notification area */
@@ -1582,6 +1612,35 @@ static VOID MinimizeWindow(PSHWINDOW w)
     if (anim) AnimStart(w, ANIM_MIN);
 }
 
+/* Aero Shake: the first shake minimizes every other window, the next brings back the ones it put away */
+static PSHWINDOW ShakeHidden[MAX_WINDOWS];
+static int ShakeCount;
+static PSHWINDOW ShakeOwner;
+static VOID ShAeroShake(PSHWINDOW w)
+{
+    if (ShakeOwner == w && ShakeCount) {
+        for (int i = 0; i < ShakeCount; i++) {
+            for (int k = 0; k < WinCount; k++) if (Windows[k] == ShakeHidden[i] && ShakeHidden[i]->Minimized) { ShakeHidden[i]->Minimized = FALSE; ShInvalidateWindow(ShakeHidden[i]); }
+        }
+        ShakeCount = 0;
+        ShakeOwner = NULL;
+        ShBringToFront(w);
+        InvalidateTaskbar();
+        return;
+    }
+    ShakeCount = 0;
+    ShakeOwner = w;
+    for (int k = 0; k < WinCount; k++) {
+        PSHWINDOW o = Windows[k];
+        if (o == w || !IsVisible(o) || o->Minimized) continue;
+        ShakeHidden[ShakeCount++] = o;
+        o->Minimized = TRUE;
+        ShInvalidateWindow(o);
+    }
+    if (ShakeCount) ShPlaySound(SND_MINIMIZE);
+    InvalidateTaskbar();
+}
+
 static VOID SetWindowRect(PSHWINDOW w, RECT r)
 {
     ShInvalidateWindow(w);
@@ -1682,6 +1741,8 @@ static HIT HitTest(LONG x, LONG y)
     if (!ShSetupMode && PtInRect(&spk, x, y)) { h.Part = HP_SPEAKER; return h; }
     RECT ntr = NetTrayRect();
     if (!ShSetupMode && PtInRect(&ntr, x, y)) { h.Part = HP_NETTRAY; return h; }
+    RECT ftr = FlagTrayRect();
+    if (PtInRect(&ftr, x, y)) { h.Part = HP_FLAGTRAY; return h; }
     RECT btr = BatTrayRect();
     if (!ShSetupMode && PtInRect(&btr, x, y)) { h.Part = HP_BATTRAY; return h; }
     for (int i = 0, n = ShSetupMode ? 0 : AppTrayCount(); i < n; i++) {
@@ -1759,6 +1820,7 @@ static VOID InvalidateHit(HIT h)
     case HP_SUBPOPUP: ShInvalidate(SubRect); break;
     case HP_SPEAKER: ShInvalidate(SpeakerRect()); break;
     case HP_NETTRAY: ShInvalidate(NetTrayRect()); break;
+    case HP_FLAGTRAY: ShInvalidate(FlagTrayRect()); break;
     case HP_BATTRAY: ShInvalidate(BatTrayRect()); break;
     case HP_NETFLY: InvalidateNetFly(); break;
     case HP_CLOCK: ShInvalidate(ClockRect()); break;
@@ -2207,6 +2269,14 @@ static VOID DrawTaskbar(PSURFACE s)
             GdiRoundFrame(s, nt, 3, ARGB(110, 255, 255, 255));
         }
         NfDrawTrayIcon(s, nt.left + 6, nt.top + 6, trayInk);
+    }
+    RECT ft = FlagTrayRect();                            /* Action Center's flag (ApexOS 2011) */
+    if (ft.right > ft.left) {
+        if (Hot.Part == HP_FLAGTRAY) {
+            GdiRoundRect(s, ft, 3, ARGB(70, 255, 255, 255), ARGB(25, 200, 230, 255));
+            GdiRoundFrame(s, ft, 3, ARGB(110, 255, 255, 255));
+        }
+        DrawFlag(s, ft.left + 5, ft.top + 5, trayInk, ShActionCenterIssues() > 0);
     }
     RECT bt = BatTrayRect();                             /* the battery (Milestone 35) */
     if (bt.right > bt.left) {
@@ -3681,7 +3751,7 @@ static VOID DesktopCommand(int Cmd)
     case DESK_EMPTYGARBAGE: ShEmptyGarbage(NULL); break;
     case DESK_RENAME: if (item) ShRenamePrompt(NULL, p); break;
     case DESK_PROPERTIES:
-        if (IconSelected >= 0 && IconSelected < DeskCount && Desk[IconSelected].Kind == DK_COMPUTER) ShOpenWindow(&SysCheckWindow);
+        if (IconSelected >= 0 && IconSelected < DeskCount && Desk[IconSelected].Kind == DK_COMPUTER) ShLaunch("sysdm.cpl");
         else if (item) ShShowFileProperties(p);
         break;
     case DESK_MUTE: ShSetMute(!ShGetMute()); ShVolumeChanged(); ShSaveSettings(); break;
@@ -4154,6 +4224,7 @@ static VOID ActivateHit(HIT h, BOOLEAN Dbl, LONG x, LONG y)
     case HP_SUBPOPUP: SubInvoke(h.Element); break;
     case HP_SPEAKER: if (ShStyle == STYLE_FLUENT) ShAcShow(3); else ToggleVolume(!VolOpen); break;
     case HP_NETTRAY: ToggleNetFly(!NetFlyOpen); break;
+    case HP_FLAGTRAY: ShOpenWindow(&SecurityCenterWindow); ShBringToFront(&SecurityCenterWindow); break;
     case HP_BATTRAY: ToggleBatFly(!BatFlyOpen); break;
     case HP_NETFLY: NfClick(NetFlyRect(), h.Element); InvalidateNetFly(); break;
     case HP_BATFLY: PwFlyClick(BatFlyRect(), h.Element, x); ShInvalidate(BatFlyRect()); break;
@@ -4730,8 +4801,24 @@ static VOID UpdateDrag(VOID)
         RECT dwa = ShWorkArea();
         LONG wy = CLAMP(ShMouseY - DragDY, dwa.top, dwa.bottom - TITLE_H);
         if (wx != w->Rect.left || wy != w->Rect.top) SetWindowRect(w, MakeRect(wx, wy, ww, wh));
-        /* Aero Snap: touch the left or right edge for half the screen, the top to maximize */
-        int kind = 0;                           /* Apex99: no snapping to the edges (Windows 2000 had none) */
+        /* Aero Snap (ApexOS 2011, as Windows 7): touch the left or right edge for half the screen, the top to maximize */
+        int kind = w->FixedSize || ShStyle == STYLE_CLASSIC ? 0 : ShMouseX <= 0 ? 1 : ShMouseX >= W - 1 ? 2 : ShMouseY <= 0 ? 3 : 0;
+        /* Aero Shake: grab a title bar and shake it - the other windows go down to the taskbar, and come back with another shake */
+        {
+            static LONG lastX, lastDir, turns;
+            static ULONGLONG firstTurn;
+            LONG d = ShMouseX - lastX;
+            if (d > 6 || d < -6) {
+                LONG dir = d > 0 ? 1 : -1;
+                ULONGLONG now = ShTicks();
+                if (lastDir && dir != lastDir) {
+                    if (!turns || now - firstTurn > 900) { turns = 0; firstTurn = now; }
+                    if (++turns >= 4 && ShStyle == STYLE_AERO) { turns = 0; ShAeroShake(w); }
+                }
+                lastDir = dir;
+                lastX = ShMouseX;
+            }
+        }
         if (kind != SnapKind) {
             if (SnapKind) ShInvalidate(SnapPreview);
             SnapKind = kind;
@@ -5613,7 +5700,8 @@ VOID DesktopThread(PVOID Context)
     CdWizInitialize();                           /* ApexOS 2011: CD writing */
     VistaPerInitialize();                        /* ApexOS 2011: Personalization */
     WelcomeInitialize();                         /* ApexOS 2011: the Welcome Center */
-    VistaCpInitialize();                         /* ApexOS 2011: Network and Sharing Center, Mobility Center and the rest */
+    VistaCpInitialize();
+    Win7CpInitialize();                          /* ApexOS 2011: System, Troubleshooting, HomeGroup */                         /* ApexOS 2011: Network and Sharing Center, Mobility Center and the rest */
     PhotoGalleryInitialize();                    /* ApexOS 2011: Apex Photo Gallery */
     ContactsInitialize();                        /* ApexOS 2011: Contacts and Apex Calendar */
     VistaAccInitialize();                        /* ApexOS 2011: Snipping Tool, Sound Recorder, Speech Recognition */

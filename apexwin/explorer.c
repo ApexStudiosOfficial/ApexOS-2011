@@ -901,7 +901,12 @@ static RECT CmdRect(RECT c) { return MakeRect(c.left, c.top, c.right - c.left, C
 static LONG LeftW(RECT c) { return c.right - c.left >= 520 ? NAV_W : 0; }      /* ApexOS 2011: the navigation pane */
 static BOOLEAN WebView(RECT c) { UNREFERENCED_PARAMETER(c); return FALSE; }
 static RECT NavRect(RECT c) { return (RECT){ c.left, c.top + CMD_H, c.left + LeftW(c), c.bottom - STATUS_H }; }
-static RECT ContentRect(RECT c) { LONG l = LeftW(c); return (RECT){ c.left + l + (l ? 4 : 0), c.top + CMD_H, c.right, c.bottom - STATUS_H }; }
+/* ApexOS 2011: a library (Documents, Music, Pictures, Videos) has Windows 7's heading over its files */
+#define LIB_H 46
+static int UserFolderOf(PCWSTR Path);
+static int LibraryShown(VOID) { int uf = UserOk && Ex && Ex->CurPath[0] ? UserFolderOf(Ex->CurPath) : -1; return uf >= 2 && uf < UF_COUNT ? uf : -1; }
+static RECT LibHeadRect(RECT c) { LONG l = LeftW(c); return (RECT){ c.left + l + (l ? 4 : 0), c.top + CMD_H, c.right, c.top + CMD_H + LIB_H }; }
+static RECT ContentRect(RECT c) { LONG l = LeftW(c); return (RECT){ c.left + l + (l ? 4 : 0), c.top + CMD_H + (LibraryShown() >= 0 ? LIB_H : 0), c.right, c.bottom - STATUS_H }; }
 static RECT DetailsRect(RECT c) { return (RECT){ c.left, c.bottom - STATUS_H, c.right, c.bottom - STATUS_H }; }
 static RECT StatusRect(RECT c) { return (RECT){ c.left, c.bottom - STATUS_H, c.right, c.bottom }; }
 
@@ -941,17 +946,33 @@ static RECT CmdBarRect(RECT c) { return MakeRect(c.left, c.top + NAVBAR_H, c.rig
 static RECT OrganizeRect(RECT c) { RECT b = CmdBarRect(c); return MakeRect(b.left + 6, b.top + 3, 86, 24); }
 static RECT ViewsRect(RECT c) { RECT o = OrganizeRect(c); return MakeRect(o.right + 4, o.top, 70, 24); }
 
-/* the Folders bar: the user's folders, then Computer and its drives */
-static ULONG NavCount(VOID) { return (UserOk ? UF_COUNT : 0) + 1 + DriveCount; }
+/* ApexOS 2011: Windows 7's navigation pane - Favorites (Desktop, Downloads), Libraries (Documents, Music,
+   Pictures, Videos), Homegroup, Computer and its drives, and Network */
+static ULONG NavBase(VOID) { return UserOk ? UF_COUNT : 0; }
+static ULONG NavCount(VOID) { return NavBase() + 3 + DriveCount; }
 static int NavUserFolder(ULONG i) { return UserOk && i < UF_COUNT ? (int)i : -1; }
-static BOOLEAN NavIsComputer(ULONG i) { return i == (UserOk ? UF_COUNT : 0u); }
-static LONG NavDrive(ULONG i) { ULONG base = (UserOk ? UF_COUNT : 0) + 1; return i >= base ? (LONG)(i - base) : -1; }
+static BOOLEAN NavIsHomegroup(ULONG i) { return i == NavBase(); }
+static BOOLEAN NavIsComputer(ULONG i) { return i == NavBase() + 1; }
+static LONG NavDrive(ULONG i) { ULONG b = NavBase() + 2; return i >= b && i < b + DriveCount ? (LONG)(i - b) : -1; }
+static BOOLEAN NavIsNetwork(ULONG i) { return i == NavBase() + 2 + DriveCount; }
+#define NAV_ROW 22
+#define NAV_GAP 12
 static RECT NavItemRect(RECT c, ULONG i)
 {
     RECT n = NavRect(c);
-    LONG y = n.top + 28;
-    if (UserOk && i >= UF_COUNT) y += 10;
-    return MakeRect(n.left + 6, y + (LONG)i * 22, NAV_W - 14, 21);
+    LONG y = n.top + 8, indent = 0;
+    if (UserOk) {
+        if (i < 2) { y += NAV_ROW + i * NAV_ROW; indent = 16; }                         /* under Favorites */
+        else if (i < UF_COUNT) { y += 3 * NAV_ROW + NAV_GAP + NAV_ROW + (i - 2) * NAV_ROW; indent = 16; }   /* under Libraries */
+        else y += 3 * NAV_ROW + NAV_GAP + 5 * NAV_ROW + NAV_GAP;
+    }
+    if (!UserOk || i >= UF_COUNT) {
+        ULONG k = i - NavBase();                    /* 0 Homegroup, 1 Computer, 2.. drives, then Network */
+        if (k >= 1) y += NAV_ROW + NAV_GAP;
+        if (k >= 2) { y += (LONG)MIN(k - 1, DriveCount + 0ul) * NAV_ROW; indent = 16; }
+        if (k >= 2 + DriveCount) { y += NAV_ROW + NAV_GAP; indent = 0; }
+    }
+    return MakeRect(n.left + 6 + indent, y, NAV_W - 14 - indent, NAV_ROW - 1);
 }
 static RECT FoldersCloseRect(RECT c) { RECT n = NavRect(c); return MakeRect(n.right - 20, n.top + 4, 16, 14); }
 
@@ -1267,7 +1288,7 @@ static VOID NavOrb(PSURFACE s, RECT r, BOOLEAN Right, BOOLEAN En, BOOLEAN Hot)
 
 static VOID CmdButton2(PSURFACE s, RECT r, PCSTR Text, BOOLEAN Hot, BOOLEAN Down, BOOLEAN Arrow)
 {
-    BOOLEAN dark = !ShThemes[ShSettings.Theme].Basic && ShStyle == STYLE_AERO;
+    BOOLEAN dark = FALSE;                       /* ApexOS 2011: Windows 7's light command bar, whatever the theme */
     ULONG ink = dark ? RGB(255, 255, 255) : RGB(30, 40, 60);
     if (Hot || Down) {
         GdiRoundRect(s, r, 3, dark ? ARGB(Down ? 90 : 60, 255, 255, 255) : RGB(250, 252, 255), dark ? ARGB(Down ? 50 : 20, 255, 255, 255) : RGB(214, 228, 246));
@@ -1335,9 +1356,8 @@ static VOID PaintCmdBar(PSHWINDOW w, PSURFACE s, RECT c)
     for (LONG k = 0; k < 4; k++) GdiFillRect(s, MakeRect(mx + 8 + k, my + 8 + k, 2, 2), RGB(70, 90, 130));
     /* the command bar */
     RECT cb = CmdBarRect(c);
-    if (basic) GdiGradientRect(s, cb, RGB(246, 249, 253), RGB(222, 232, 246));
-    else GdiGradientRect(s, cb, RGB(70, 100, 140), RGB(36, 56, 86));
-    GdiFillRect(s, MakeRect(cb.left, cb.bottom - 1, cb.right - cb.left, 1), basic ? RGB(170, 190, 215) : RGB(20, 30, 50));
+    GdiGradientRect(s, cb, RGB(246, 250, 255), RGB(220, 232, 246));     /* ApexOS 2011: Windows 7's pale blue bar */
+    GdiFillRect(s, MakeRect(cb.left, cb.bottom - 1, cb.right - cb.left, 1), RGB(170, 190, 215));
     CmdButton2(s, OrganizeRect(c), "Organize", w->Hot == EL_ORGANIZE, w->Pressed == EL_ORGANIZE, TRUE);
     CmdButton2(s, ViewsRect(c), "Views", w->Hot == EL_VIEWS, w->Pressed == EL_VIEWS, TRUE);
     PCSTR names[3]; int cmds[3];
@@ -1346,16 +1366,34 @@ static VOID PaintCmdBar(PSHWINDOW w, PSURFACE s, RECT c)
 }
 
 /* the Folders bar: a "Folders" caption with its close box over a white list */
+/* Favorites' star: five points, filled row by row */
+static VOID NavStar(PSURFACE s, LONG x, LONG y)
+{
+    static const signed char L[13] = { 6, 6, 5, 5, 0, 1, 3, 3, 2, 2, 1, 1, 1 }, R[13] = { 7, 7, 8, 8, 13, 12, 10, 10, 11, 11, 12, 12, 12 };
+    for (int r = 0; r < 13; r++) {
+        ULONG col = r < 5 ? RGB(255, 210, 60) : RGB(240, 180, 30);
+        if (r >= 10) { GdiFillRect(s, MakeRect(x + L[r], y + r, 4 - (r - 10), 1), col); GdiFillRect(s, MakeRect(x + R[r] - 3 + (r - 10), y + r, 4 - (r - 10), 1), col); }
+        else GdiFillRect(s, MakeRect(x + L[r], y + r, R[r] - L[r] + 1, 1), col);
+    }
+}
+
 static VOID PaintNav(PSHWINDOW w, PSURFACE s, RECT c)
 {
-    /* Vista's navigation pane: "Favorite Links" over a pale blue wash, the current place highlighted */
+    /* Windows 7's navigation pane: white, the groups with their children indented, the current place highlighted */
     RECT n = NavRect(c);
-    GdiGradientRect(s, n, RGB(250, 252, 255), RGB(226, 236, 248));
-    GdiFillRect(s, MakeRect(n.right - 1, n.top, 1, n.bottom - n.top), RGB(180, 196, 220));
-    FontDraw(s, Apxw.FontUi, n.left + 10, n.top + 18, "Favorite Links", RGB(30, 57, 91));
+    GdiFillRect(s, n, RGB(255, 255, 255));
+    GdiFillRect(s, MakeRect(n.right - 1, n.top, 1, n.bottom - n.top), RGB(214, 222, 234));
     RECT clip = s->Clip, nc;
     IntersectRect(&nc, &clip, &n);
     GdiSetClip(s, &nc);
+    if (UserOk) {                                   /* the two group headings that aren't places themselves */
+        RECT f = NavItemRect(c, 0), l = NavItemRect(c, 2);
+        NavStar(s, n.left + 10, f.top - NAV_ROW + 4);
+        FontDraw(s, Apxw.FontUi, n.left + 30, f.top - NAV_ROW + 16, "Favorites", RGB(30, 57, 91));
+        PAPXIMAGE li = ShUserFolderIcon(2, FALSE);
+        if (li) GdiDrawImage(s, li, n.left + 10, l.top - NAV_ROW + 2, 255);
+        FontDraw(s, Apxw.FontUi, n.left + 30, l.top - NAV_ROW + 16, "Libraries", RGB(30, 57, 91));
+    }
     int curUf = Ex->CurPath[0] ? UserFolderOf(Ex->CurPath) : -1;
     for (ULONG i = 0; i < NavCount(); i++) {
         RECT r = NavItemRect(c, i);
@@ -1368,12 +1406,14 @@ static VOID PaintNav(PSHWINDOW w, PSURFACE s, RECT c)
         CHAR t[64];
         PAPXIMAGE icon;
         if (uf >= 0) { strcpy(t, UserFolderTitles[uf]); icon = ShUserFolderIcon((ULONG)uf, FALSE); }
+        else if (NavIsHomegroup(i)) { strcpy(t, "Homegroup"); icon = ShIcons.Users16; }
         else if (NavIsComputer(i)) { strcpy(t, "Computer"); icon = ShIcons.Pc16; }
+        else if (NavIsNetwork(i)) { strcpy(t, "Network"); icon = ShIcons.Network16; }
         else { DriveName(&Drives[dv], t, sizeof(t)); icon = DriveIcon(&Drives[dv], FALSE); }
-        if (current || drop) { GdiRoundRect(s, r, 3, RGB(220, 236, 252), RGB(196, 222, 250)); GdiRoundFrame(s, r, 3, RGB(132, 172, 221)); }
-        else if (hot) { GdiRoundRect(s, r, 3, RGB(246, 250, 255), RGB(228, 240, 252)); GdiRoundFrame(s, r, 3, RGB(184, 214, 251)); }
-        if (icon) GdiDrawImage(s, icon, r.left + 6, r.top + 2, 255);
-        FontDrawFit(s, Apxw.FontUi, r.left + 28, r.top + 15, t, RGB(0, 0, 0), r.right - r.left - 32);
+        if (current || drop) { GdiRoundRect(s, r, 3, RGB(220, 236, 252), RGB(204, 228, 252)); GdiRoundFrame(s, r, 3, RGB(132, 172, 221)); }
+        else if (hot) { GdiRoundRect(s, r, 3, RGB(246, 250, 255), RGB(232, 242, 253)); GdiRoundFrame(s, r, 3, RGB(184, 214, 251)); }
+        if (icon) GdiDrawImageScaled(s, icon, MakeRect(r.left + 4, r.top + 2, 16, 16), 255);
+        FontDrawFit(s, Apxw.FontUi, r.left + 24, r.top + 15, t, RGB(0, 0, 0), r.right - r.left - 28);
     }
     GdiSetClip(s, &clip);
 }
@@ -1927,6 +1967,18 @@ static VOID Paint(PSHWINDOW w, PSURFACE s, RECT c)
     if (LeftW(c)) PaintNav(w, s, c);
     if (LeftW(c)) GdiFillRect(s, MakeRect(c.left + LeftW(c), c.top + CMD_H, 4, c.bottom - STATUS_H - c.top - CMD_H), RGB(255, 255, 255));
     (void)PaintTaskPane; (void)ToolEnabled; (void)ToolGlyph; (void)EtchedV; (void)EtchedH; (void)Sunken2; (void)FoldersCloseRect; (void)CmdButton; (void)CmdRect;   /* (Windows 2000's and XP's bars, kept)*/
+    int lib = LibraryShown();
+    if (lib >= 0) {
+        RECT lh = LibHeadRect(c);
+        GdiGradientRect(s, lh, RGB(250, 252, 255), RGB(236, 243, 252));
+        GdiFillRect(s, MakeRect(lh.left, lh.bottom - 1, lh.right - lh.left, 1), RGB(214, 222, 234));
+        CHAR t[64];
+        _snprintf(t, sizeof(t), "%s library", UserFolderTitles[lib]);
+        FontDraw(s, Apxw.FontUiBold, lh.left + 14, lh.top + 20, t, RGB(30, 57, 91));
+        FontDraw(s, Apxw.FontUi, lh.left + 14, lh.top + 38, "Includes: 1 location", RGB(0, 102, 204));
+        PCSTR ab = "Arrange by:  Folder";
+        FontDraw(s, Apxw.FontUi, lh.right - 16 - FontMeasure(Apxw.FontUi, ab), lh.top + 28, ab, RGB(70, 80, 100));
+    }
     RECT clip = s->Clip, cc, ct = ContentRect(c);
     IntersectRect(&cc, &clip, &ct);
     GdiSetClip(s, &cc);
@@ -2010,6 +2062,8 @@ static VOID OpenNav(ULONG i)
     int uf = NavUserFolder(i);
     LONG dv = NavDrive(i);
     if (uf >= 0) OpenUserFolder(uf);
+    else if (NavIsHomegroup(i)) { ShOpenWindow(&Win7CpWindows[W7_HOMEGROUP]); ShBringToFront(&Win7CpWindows[W7_HOMEGROUP]); }
+    else if (NavIsNetwork(i)) { ShOpenWindow(&VistaCpWindows[VC_NET]); ShBringToFront(&VistaCpWindows[VC_NET]); }
     else if (NavIsComputer(i)) Navigate(L"", TRUE);
     else if (dv >= 0 && (ULONG)dv < DriveCount) { WCHAR root[] = L"X:\\"; root[0] = Drives[dv].Letter; Navigate(root, TRUE); }
 }
@@ -2306,7 +2360,7 @@ static VOID DoCtx(PSHWINDOW w, int i)
         break;
     }
     case CX_EXTRACT: ShExtractAllPrompt(w, Ex->ZipFile); break;
-    case CX_SYSPROPS: ShLaunch("msinfo32.exe"); break;
+    case CX_SYSPROPS: ShLaunch("sysdm.cpl"); break;
     case CX_CPANEL: ShOpenWindow(&ControlPanelWindow); break;
     case CX_SLIDESHOW:
         for (ULONG k = 0; k < Ex->Count; k++) if (ShIsPictureFileName(Ex->Entries[k].Name)) { WCHAR p[260]; EntryPath(k, p, ARRAYSIZE(p)); PhotosOpenFile(p); break; }

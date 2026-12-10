@@ -135,7 +135,7 @@ static VOID Opened(PSHWINDOW w) { UNREFERENCED_PARAMETER(w); Sel = -1; }
 VOID WelcomeInitialize(VOID)
 {
     SHWINDOW *w = &WelcomeWindow;
-    w->Title = "Welcome Center";
+    w->Title = "Getting Started";
     w->Icon = ShIcons.Pc16;
     w->Rect = MakeRect(120, 60, 640 + 2 * FRAME, 380 + TITLE_H + FRAME);
     w->MinW = 560;

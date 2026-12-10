@@ -263,6 +263,7 @@ VOID    ShLaunchProgram(const SH_PROGRAM *p);
 BOOLEAN ShLaunch(PCSTR Command);
 VOID    ShRunOnDesktop(VOID (*Fn)(PVOID), PVOID Ctx);   /* runs Fn on the desktop thread (now, or soon) */
 BOOLEAN ExplorerFolderAt(LONG X, LONG Y, PWCHAR Out, ULONG Chars);   /* the folder window under a point */
+PAPXFONT ShHeadingFont(VOID);                /* ApexOS 2011: the Control Panel pages' headings (smaller than FontDisplay) */
 VOID    ShNotify(PCSTR Title, PCSTR Text);           /* a balloon over the notification area */
 VOID    ShNotifyAction(PCSTR Title, PCSTR Text, PCSTR Action);   /* ...that runs Action (ShLaunch) when it's clicked */
 VOID    ShProgramsChanged(VOID);                  /* shell.c: the recent list changed */
@@ -463,6 +464,7 @@ VOID    ShPlaySound(SH_SOUND Event);
 ULONG   ShSoundLengthMs(SH_SOUND Event);
 VOID    ShSoundsInitialize(VOID);
 VOID    ShSoundsDefaults(VOID);
+PCSTR   ShSoundSchemeName(VOID);           /* ApexOS 2011: the sound scheme in use, for Personalization */
 BOOLEAN ShSoundSetting(PCSTR Key, PCSTR Value);       /* settings.ini [Sounds] */
 ULONG   ShSoundWriteSettings(PCHAR Out, ULONG Size);
 ULONG   ShGetVolume(VOID);
@@ -541,6 +543,13 @@ VOID WelcomeInitialize(VOID);
 /* ApexOS 2011: Vista's new Control Panel pages (vistacp.c) */
 enum { VC_NET, VC_EASE, VC_MOBILITY, VC_SYNC, VC_PERF, VC_RELIAB, VC_BACKUP, VC_PARENTAL, VC_COUNT };
 extern SHWINDOW VistaCpWindows[VC_COUNT];
+enum { W7_SYSTEM, W7_TROUBLE, W7_HOMEGROUP, W7_COUNT };
+extern SHWINDOW Win7CpWindows[W7_COUNT];     /* win7cp.c: ApexOS 2011's System, Troubleshooting and HomeGroup */
+VOID    Win7CpInitialize(VOID);
+ULONG   ShExperienceBase(VOID);            /* vistacp.c: the ApexOS Experience Index base score in tenths, 0 = not rated */
+VOID    ShRateComputer(VOID);
+BOOLEAN ShHaveBackup(VOID);                /* vistacp.c: is there a backup of this account's files? */
+int     ShActionCenterIssues(VOID);        /* xpextras.c: the important things Action Center wants done */
 VOID  VistaCpInitialize(VOID);
 extern SHWINDOW PhotoGalleryWindow;          /* photogal.c */
 VOID  PhotoGalleryInitialize(VOID);

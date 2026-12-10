@@ -2162,6 +2162,7 @@ def main():
     # login screens' big names and dates (read from \SystemRoot\FONTS when they're needed)
     make_font(FONTDIR + 'InterDisplay-Light.otf', 120, p('APEX', 'FONTS', 'APXCLOCK.FNT'), only=[ord(c) for c in ' 0123456789:'])
     make_font(FONTDIR + 'InterDisplay-Light.otf', 48, p('APEX', 'FONTS', 'APXLARGE.FNT'))
+    make_font(FONTDIR + 'Inter-Regular.otf', 20, p('APEX', 'FONTS', 'APXHEAD.FNT'))      # ApexOS 2011: Windows 7-sized page headings
     make_web_fonts(p)
     make_cursor(p('APEX', 'CURSORS', 'ARROW.AIM'))
     for fam, name in (('fluent', 'ARROWFL'), ('metro', 'ARROWME'), ('luna', 'ARROWLU'), ('classic', 'ARROWCL')):

@@ -65,7 +65,7 @@ static VOID Frame(PSHWINDOW w, PSURFACE s, RECT c, PCSTR Heading, PCSTR Sub)
         FontDrawFit(s, Apxw.FontUi, r.left, r.top + 15, Tasks[Pg(w)][i], w->Hot == VE_TASK + i ? RGB(51, 153, 255) : RGB(0, 102, 204), r.right - r.left);
     }
     RECT m = Main(c);
-    FontDrawFit(s, Apxw.FontDisplay, m.left + 24, m.top + 38, Heading, BLUE, m.right - m.left - 40);
+    FontDrawFit(s, ShHeadingFont(), m.left + 24, m.top + 38, Heading, BLUE, m.right - m.left - 40);
     if (Sub) FontDrawFit(s, Apxw.FontUi, m.left + 24, m.top + 60, Sub, SOFT, m.right - m.left - 48);
 }
 
@@ -521,7 +521,7 @@ static VOID RateNow(VOID)
 
 static RECT RateBtn(RECT c) { RECT m = Main(c); return MakeRect(m.left + 24, m.top + 340, 160, 28); }
 
-static VOID PaintPerf(PSHWINDOW w, PSURFACE s, RECT c)
+static VOID LoadDisk(VOID)
 {
     if (!DiskMBps) {
         PCHAR d; ULONG n;
@@ -530,6 +530,23 @@ static VOID PaintPerf(PSHWINDOW w, PSURFACE s, RECT c)
             ExFreePool(d);
         }
     }
+}
+
+/* ApexOS 2011: the base score for System (tenths), or 0 when the computer hasn't been rated */
+ULONG ShExperienceBase(VOID)
+{
+    LoadDisk();
+    if (!DiskMBps) return 0;
+    ComputeScores();
+    ULONG b = 59;
+    for (int i = 0; i < 5; i++) if (Score[i]) b = MIN(b, Score[i]);
+    return b;
+}
+VOID ShRateComputer(VOID) { ShOpenWindow(&VistaCpWindows[VC_PERF]); RateNow(); }
+
+static VOID PaintPerf(PSHWINDOW w, PSURFACE s, RECT c)
+{
+    LoadDisk();
     ComputeScores();
     Frame(w, s, c, "Rate and improve your computer", "The ApexOS Experience Index rates your hardware: the higher, the faster everything runs.");
     RECT m = Main(c);
@@ -797,6 +814,15 @@ static VOID FindNewest(PVOID C, PCWSTR Folder, PCWSTR Name, BOOLEAN IsDir, ULONG
     UNREFERENCED_PARAMETER(Folder); UNREFERENCED_PARAMETER(Size);
     PWCHAR best = C;
     if (IsDir && !_wcsnicmp(Name, L"Backup ", 7) && _wcsicmp(Name, best) > 0) wcsncpy(best, Name, 63);
+}
+
+/* ApexOS 2011: Action Center asks whether there is a backup at all */
+BOOLEAN ShHaveBackup(VOID)
+{
+    WCHAR root[260], best[64] = L"";
+    BackupRoot(root);
+    EnumFolder(root, FindNewest, best);
+    return best[0] != 0;
 }
 
 static VOID WebBackup(PVOID Ctx)              /* "Web": the large stack */

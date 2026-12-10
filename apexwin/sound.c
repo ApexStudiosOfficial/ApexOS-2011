@@ -248,6 +248,7 @@ ULONG ShSoundWriteSettings(PCHAR Out, ULONG Size)
 /* call after settings.ini was read and the wave device opened */
 VOID ShSoundsInitialize(VOID) { PushVolume(); }
 
+PCSTR ShSoundSchemeName(VOID) { return Schemes[MIN(SchemeBase, (ULONG)SCHEME_COUNT - 1)].Name; }
 VOID ShSoundsDefaults(VOID) { SchemeBase = SCHEME_KIDSTOY; ApplySchemeToMap(SCHEME_KIDSTOY, Map); }
 
 /* Milestone 27: a theme family's own scheme, used when a theme is picked - unless the sounds were
