@@ -605,44 +605,114 @@ def apex99():
     return o
 
 
-# ---------------------------------------------------------------- ApexOS 2011 (Vista's era): its own default scheme
-def apex2011():
-    """soft and airy: glassy tones that swell in rather than strike, a wide E major colour, breathy swishes.
-    No STARTUP here: ApexOS 2011's startup sound is fixed (MEDIA\\STARTUP.WAV, mkassets.py), like Vista's."""
+# ---------------------------------------------------------------- ApexOS 2011: its own default scheme, and one for each theme
+# Like Windows 7's theme schemes: the same gestures as the default - the same notes, rhythms and swishes - played
+# on a different instrument, in a different key, with each theme's own touch around them.
+def glass_tone(f, dur=1.4, attack=0.03, decay=0.6, air=0.25):
+    """the default's soft-edged glass tone, slightly chorused"""
+    t = T(dur)
+    s = (np.sin(2 * math.pi * f * t) + 0.6 * np.sin(2 * math.pi * f * 1.003 * t) + 0.3 * np.sin(2 * math.pi * f * 2.001 * t) * np.exp(-t / (decay * 0.5))
+         + air * np.sin(2 * math.pi * f * 3.0 * t) * np.exp(-t / (decay * 0.25)))
+    return s * (1 - np.exp(-t / attack)) * np.exp(-t / decay) / 1.9
+
+
+def theme2011(inst=glass_tone, shift=0, room=(0.45, 1.6, 6500), pad_bright=0.15, breath_k=1.0, extras=None, tone_lp=None):
+    """the ApexOS 2011 scheme, built from an instrument (inst(f, dur, attack, decay)), a key shift in semitones,
+    a room, and extras: {event: [(at, signal), ...]} laid over the event's own sound"""
     o = {}
-    R = lambda s, m=0.45, sz=1.6: reverb(s, m, sz, 6500)
-    def glass(f, dur=1.4, attack=0.03, decay=0.6, air=0.25):     # a soft-edged glass tone, slightly chorused
-        t = T(dur)
-        s = (np.sin(2 * math.pi * f * t) + 0.6 * np.sin(2 * math.pi * f * 1.003 * t) + 0.3 * np.sin(2 * math.pi * f * 2.001 * t) * np.exp(-t / (decay * 0.5))
-             + air * np.sin(2 * math.pi * f * 3.0 * t) * np.exp(-t / (decay * 0.25)))
-        return s * (1 - np.exp(-t / attack)) * np.exp(-t / decay) / 1.9
-    def breath(dur, f0, f1, seed): return whoosh(dur, f0, f1, seed, 1.5) * 0.25
-    o['LOGON'] = R(mix([(0, pad([N('E3'), N('B3'), N('G#4'), N('D#5')], 2.6, 0.5, 1.4, 0.15) * 0.8), (0.0, breath(0.9, 600, 3000, 51))] +
-                       [(0.15 + i * 0.16, glass(N(n), 1.8, 0.02, 0.8) * g) for i, (n, g) in enumerate((('B4', .5), ('E5', .5), ('G#5', .45), ('B5', .5)))]))
-    o['LOGOFF'] = R(mix([(0, pad([N('E3'), N('B3'), N('E4')], 1.8, 0.2, 1.2) * 0.6)] +
-                        [(i * 0.17, glass(N(n), 1.5, 0.02, 0.7) * 0.5) for i, n in enumerate(['G#5', 'E5', 'B4'])]))
-    o['SHUTDOWN'] = R(mix([(0, pad([N('E3'), N('B3'), N('F#4'), N('G#4')], 3.0, 0.4, 1.8, 0.1) * 0.8), (0.0, breath(1.2, 3000, 500, 52))] +
-                          [(0.1 + i * 0.22, glass(N(n), 2.0, 0.03, 0.9) * 0.5) for i, n in enumerate(['E6', 'B5', 'G#5', 'E5'])]))
-    o['CRITICAL'] = R(mix([(0, glass(N('A4'), 1.0, 0.006, 0.35) * 0.9), (0.12, glass(N('D#4'), 1.2, 0.006, 0.4) * 0.9),
-                           (0, sine(N('A2'), 0.6, 0.2) * 0.4)]), 0.3)
-    o['EXCLAIM'] = R(mix([(0, glass(N('C#6'), 0.9, 0.006, 0.35) * 0.7), (0.07, glass(N('G#5'), 1.0, 0.006, 0.4) * 0.6)]), 0.35)
-    o['ASTERISK'] = R(mix([(0, glass(N('B5'), 1.0, 0.008, 0.4) * 0.7), (0.09, glass(N('E6'), 1.0, 0.008, 0.4) * 0.5)]), 0.4)
-    o['QUESTION'] = R(mix([(0, glass(N('E5'), 0.9, 0.008, 0.35) * 0.6), (0.11, glass(N('F#5'), 0.9, 0.008, 0.35) * 0.6),
-                           (0.22, glass(N('B5'), 1.0, 0.008, 0.4) * 0.6)]), 0.4)
-    o['DING'] = R(glass(N('G#5'), 0.9, 0.005, 0.32), 0.35)
-    o['NOTIFY'] = R(mix([(0, glass(N('E6'), 0.9, 0.01, 0.35) * 0.5), (0.1, glass(N('B6'), 1.0, 0.01, 0.4) * 0.4), (0, breath(0.3, 1500, 5000, 53) * 0.6)]), 0.45)
-    o['RECYCLE'] = R(mix([(0, crumple(0.4, 54, (1800, 5500)) * 0.6), (0.32, glass(N('E5'), 0.5, 0.005, 0.15) * 0.4)]), 0.2)
-    o['NAVIGATE'] = R(mix([(0, glass(N('E6'), 0.25, 0.003, 0.05) * 0.5), (0, tick(3000, 0.02) * 0.2)]), 0.15)
+    k = 2 ** (shift / 12.0)
+    n = lambda name: N(name) * k
+    R = lambda s, m=room[0], sz=room[1]: reverb(s, m, sz, room[2])
+    g = inst
+    def breath(dur, f0, f1, seed): return whoosh(dur, f0, f1, seed, 1.5) * 0.25 * breath_k
+    o['LOGON'] = mix([(0, pad([n('E3'), n('B3'), n('G#4'), n('D#5')], 2.6, 0.5, 1.4, pad_bright) * 0.8), (0.0, breath(0.9, 600, 3000, 51))] +
+                     [(0.15 + i * 0.16, g(n(m), 1.8, 0.02, 0.8) * v) for i, (m, v) in enumerate((('B4', .5), ('E5', .5), ('G#5', .45), ('B5', .5)))])
+    o['LOGOFF'] = mix([(0, pad([n('E3'), n('B3'), n('E4')], 1.8, 0.2, 1.2) * 0.6)] +
+                      [(i * 0.17, g(n(m), 1.5, 0.02, 0.7) * 0.5) for i, m in enumerate(['G#5', 'E5', 'B4'])])
+    o['SHUTDOWN'] = mix([(0, pad([n('E3'), n('B3'), n('F#4'), n('G#4')], 3.0, 0.4, 1.8, pad_bright * 0.7) * 0.8), (0.0, breath(1.2, 3000, 500, 52))] +
+                        [(0.1 + i * 0.22, g(n(m), 2.0, 0.03, 0.9) * 0.5) for i, m in enumerate(['E6', 'B5', 'G#5', 'E5'])])
+    o['CRITICAL'] = mix([(0, g(n('A4'), 1.0, 0.006, 0.35) * 0.9), (0.12, g(n('D#4'), 1.2, 0.006, 0.4) * 0.9), (0, sine(n('A2'), 0.6, 0.2) * 0.4)])
+    o['EXCLAIM'] = mix([(0, g(n('C#6'), 0.9, 0.006, 0.35) * 0.7), (0.07, g(n('G#5'), 1.0, 0.006, 0.4) * 0.6)])
+    o['ASTERISK'] = mix([(0, g(n('B5'), 1.0, 0.008, 0.4) * 0.7), (0.09, g(n('E6'), 1.0, 0.008, 0.4) * 0.5)])
+    o['QUESTION'] = mix([(0, g(n('E5'), 0.9, 0.008, 0.35) * 0.6), (0.11, g(n('F#5'), 0.9, 0.008, 0.35) * 0.6), (0.22, g(n('B5'), 1.0, 0.008, 0.4) * 0.6)])
+    o['DING'] = g(n('G#5'), 0.9, 0.005, 0.32)
+    o['NOTIFY'] = mix([(0, g(n('E6'), 0.9, 0.01, 0.35) * 0.5), (0.1, g(n('B6'), 1.0, 0.01, 0.4) * 0.4), (0, breath(0.3, 1500, 5000, 53) * 0.6)])
+    o['RECYCLE'] = mix([(0, crumple(0.4, 54, (1800, 5500)) * 0.6), (0.32, g(n('E5'), 0.5, 0.005, 0.15) * 0.4)])
+    o['NAVIGATE'] = mix([(0, g(n('E6'), 0.25, 0.003, 0.05) * 0.5), (0, tick(3000, 0.02) * 0.2)])
     o['MINIMIZE'] = breath(0.22, 4500, 1000, 55) * 1.4
     o['MAXIMIZE'] = breath(0.22, 1000, 4500, 56) * 1.4
     o['RESTORE'] = breath(0.2, 2500, 1500, 57) * 1.2
     o['MENU'] = tick(2200, 0.025, 0.004) * 0.3
-    o['OPEN'] = R(glass(N('B5'), 0.3, 0.004, 0.08) * 0.4, 0.15)
-    o['CLOSE'] = R(glass(N('E5'), 0.3, 0.004, 0.08) * 0.4, 0.15)
+    o['OPEN'] = g(n('B5'), 0.3, 0.004, 0.08) * 0.4
+    o['CLOSE'] = g(n('E5'), 0.3, 0.004, 0.08) * 0.4
+    for ev, parts in (extras or {}).items():
+        o[ev] = mix([(0, o[ev])] + parts)
+    wet = {'LOGON': 1, 'LOGOFF': 1, 'SHUTDOWN': 1, 'CRITICAL': 0.3 / 0.45, 'EXCLAIM': 0.35 / 0.45, 'ASTERISK': 0.4 / 0.45, 'QUESTION': 0.4 / 0.45,
+           'DING': 0.35 / 0.45, 'NOTIFY': 1, 'RECYCLE': 0.2 / 0.45, 'NAVIGATE': 0.15 / 0.45, 'OPEN': 0.15 / 0.45, 'CLOSE': 0.15 / 0.45}
+    for ev in o:
+        if tone_lp: o[ev] = lowpass(o[ev], tone_lp)
+        if ev in wet: o[ev] = R(o[ev], room[0] * wet[ev])
     return o
 
 
-SCHEMES = {'APEX99': apex99, 'APEX2011': apex2011, 'FLUENT': fluent, 'PLAY': play, 'CLASSIC': classic, 'AERO': aero, 'METRO': metro, 'METRO15': metro15,
+def apex2011():
+    """soft and airy: glassy tones that swell in rather than strike, a wide E major colour, breathy swishes.
+    No STARTUP here: ApexOS 2011's startup sound is fixed (MEDIA\\STARTUP.WAV, mkassets.py), like Vista's."""
+    return theme2011()
+
+
+def landscapes():
+    """Landscapes: wide and slow, a key lower (D), the glass softened with a bowed-string body and a long valley echo,
+    a breeze under the big moments"""
+    def inst(f, dur=1.4, attack=0.03, decay=0.6):
+        t = T(dur * 1.2)
+        body = np.sin(2 * math.pi * f * t) + 0.45 * np.sin(2 * math.pi * f * 2 * t) + 0.2 * np.sin(2 * math.pi * f * 3.01 * t)
+        vib = 1 + 0.004 * np.sin(2 * math.pi * 5 * t)
+        body = np.sin(2 * math.pi * f * np.cumsum(vib) / RATE) + 0.4 * body
+        return body * (1 - np.exp(-t / max(attack * 3, 0.02))) * np.exp(-t / (decay * 1.3)) / 2.2
+    return theme2011(inst, shift=-2, room=(0.55, 2.6, 4500), pad_bright=0.05, breath_k=0.8, tone_lp=6000, extras={
+        'LOGON': [(0, wind(2.4, 61, 900) * 0.18)], 'SHUTDOWN': [(0, wind(2.8, 62, 800) * 0.18)], 'LOGOFF': [(0, wind(1.6, 63, 900) * 0.12)]})
+
+
+def nature():
+    """Nature: a key higher (F), wooden marimba where the default has glass, birds and a trickle of water around it"""
+    def inst(f, dur=1.4, attack=0.03, decay=0.6):
+        return marimba(f, min(dur, 1.2), max(decay * 0.45, 0.06)) * 0.9
+    return theme2011(inst, shift=1, room=(0.35, 1.2, 7000), pad_bright=0.1, extras={
+        'LOGON': [(0.9, mix(birdsong(0, 5, 3000, 71)) * 0.35), (0.2, mix(bubbles(5, 0, 0.8, 600, 1300, 72)) * 0.25)],
+        'NOTIFY': [(0.05, bird(3400, 0.12, 73) * 0.35)],
+        'ASTERISK': [(0.15, bubble(900, 0.09, 74) * 0.3)],
+        'SHUTDOWN': [(1.2, mix(birdsong(0, 3, 2600, 75)) * 0.25)],
+        'DING': [(0, wood(1400, 0.1) * 0.25)]})
+
+
+def architecture():
+    """Architecture: the same notes struck on bright metal chimes in a tall stone hall - crisp, clear, a long echo"""
+    def inst(f, dur=1.4, attack=0.03, decay=0.6):
+        return bell(f, dur * 1.3, decay * 1.1, 1.3) * 0.8
+    return theme2011(inst, shift=0, room=(0.6, 3.0, 8000), pad_bright=0.3, breath_k=0.6)
+
+
+def scenes():
+    """Scenes: warm and mellow, a key lower (E flat), a soft electric piano in place of the glass, a sunset-coloured pad"""
+    def inst(f, dur=1.4, attack=0.03, decay=0.6):
+        return epiano(f, dur * 1.1, decay * 1.2) * 0.85
+    return theme2011(inst, shift=-1, room=(0.4, 1.8, 5000), pad_bright=0.0, breath_k=0.9, tone_lp=5500)
+
+
+def characters():
+    """Characters: playful - a key up (G), short bouncy plucks, a little pop of bubbles here and there"""
+    def inst(f, dur=1.4, attack=0.03, decay=0.6):
+        return mix([(0, pluck(f, min(dur, 0.9), max(decay * 0.35, 0.05)) * 0.8), (0.0, sine(f * 2, 0.15, 0.04) * 0.25)])
+    return theme2011(inst, shift=3, room=(0.3, 1.0, 7500), pad_bright=0.25, breath_k=0.7, extras={
+        'LOGON': [(1.0, mix(bubbles(6, 0, 0.6, 700, 1600, 81)) * 0.3)],
+        'NOTIFY': [(0.18, bubble(1300, 0.08, 82) * 0.35)],
+        'RECYCLE': [(0.05, mix(bubbles(4, 0, 0.25, 500, 1100, 83)) * 0.3)],
+        'OPEN': [(0, bubble(1500, 0.07, 84) * 0.25)]})
+
+
+SCHEMES = {'APEX99': apex99, 'APEX2011': apex2011, 'LANDSCPE': landscapes, 'NATURE': nature, 'ARCHITCT': architecture,
+           'SCENES': scenes, 'CHARACTR': characters, 'FLUENT': fluent, 'PLAY': play, 'CLASSIC': classic, 'AERO': aero, 'METRO': metro, 'METRO15': metro15,
            'SPACE': space, 'SEA': sea, 'FIELD': field}
 
 

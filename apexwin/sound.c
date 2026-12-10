@@ -58,15 +58,23 @@ static const UCHAR Order[] = {
 static ULONG PosOf(ULONG Ev) { for (ULONG i = 0; i < LISTED; i++) if (Order[i] == Ev) return i; return 0; }
 
 #define MEDIA_DIR L"\\SystemRoot\\MEDIA\\"
+/* ApexOS 2011: like Windows 7, each Aero theme has its own scheme - the default's gestures on another instrument,
+   in another key (tools/mkschemes.py). They take the slots 2011 never ships (Space, Fluent, Metro, Aero, Underwater),
+   since settings.ini keeps one digit per event */
 static const struct { PCSTR Name; PCWSTR Folder; } Schemes[SCHEME_COUNT] = {
-    { "ApexOS Original", MEDIA_DIR L"APEX" }, { "Space", MEDIA_DIR L"SPACE" }, { "Classic Y2K", MEDIA_DIR L"APEX99" },
-    { "No Sounds", NULL }, { "Fluent (Default)", MEDIA_DIR L"FLUENT" }, { "Metro", MEDIA_DIR L"METRO" },
-    { "ApexOS 2011 Default", MEDIA_DIR L"APEX2011" }, { "Aero", MEDIA_DIR L"AERO" }, { "Metro 2015", SH_PLUS_FOLDER L"\\Sounds" },
-    { "Underwater", MEDIA_DIR L"SEA" }, { "Field", MEDIA_DIR L"FIELD" },
+    { "ApexOS Original", MEDIA_DIR L"APEX" }, { "Landscapes", MEDIA_DIR L"LANDSCPE" }, { "Classic Y2K", MEDIA_DIR L"APEX99" },
+    { "No Sounds", NULL }, { "Nature", MEDIA_DIR L"NATURE" }, { "Architecture", MEDIA_DIR L"ARCHITCT" },
+    { "ApexOS 2011 Default", MEDIA_DIR L"APEX2011" }, { "Scenes", MEDIA_DIR L"SCENES" }, { "Metro 2015", SH_PLUS_FOLDER L"\\Sounds" },
+    { "Characters", MEDIA_DIR L"CHARACTR" }, { "Field", MEDIA_DIR L"FIELD" },
 };
+#define SCHEME_LANDSCAPES   1
+#define SCHEME_NATURE       4
+#define SCHEME_ARCHITECTURE 5
+#define SCHEME_SCENES       7
+#define SCHEME_CHARACTERS   9
 
-/* is the scheme there to pick? (Metro 2015 comes with Apex Plus's themes) */
-static BOOLEAN SchemeOffered(ULONG i) { return i == 2 || i == 3 || i == 6; }   /* (ApexOS 2011: Kid's Toy's, Classic Y2K's, or none) */
+/* is the scheme there to pick? */
+static BOOLEAN SchemeOffered(ULONG i) { return i != SCHEME_ORIGINAL && i != SCHEME_METRO15 && i != 10 && i < SCHEME_COUNT; }
 
 /* which scheme's file each event plays (SRC_NONE = silent) */
 static UCHAR Map[SND_COUNT];
@@ -258,10 +266,12 @@ VOID ShSoundsForTheme(ULONG Theme)
     if (Theme >= SH_THEME_COUNT) return;
     ULONG Style = ShThemes[Theme].Style;
     ULONG want = Style == STYLE_CLASSIC ? 2 : SCHEME_KIDSTOY;          /* ApexOS 2011: its own scheme with Aero and Basic, Apex99's with Classic */
-    if (Style == STYLE_METRO && ShThemes[Theme].Look == LOOK_METRO10 && SchemeOffered(SCHEME_METRO15)) want = SCHEME_METRO15;   /* Metro 2015's look */
+    /* ... and each Aero theme its own, as Windows 7's (the themes' slots: shell.c's ShThemes) */
+    static const UCHAR ThemeScheme[] = { SCHEME_KIDSTOY, SCHEME_KIDSTOY, SCHEME_LANDSCAPES, SCHEME_NATURE, SCHEME_ARCHITECTURE, SCHEME_SCENES, SCHEME_CHARACTERS };
+    if (Style != STYLE_CLASSIC && !ShThemes[Theme].Custom && Theme < ARRAYSIZE(ThemeScheme)) want = ThemeScheme[Theme];
     ULONG m = MatchingScheme(Map);
-    /* hand-picked, No Sounds, or a scheme that isn't a family's (Original, Space, Underwater, Field): left alone */
-    if (m >= SCHEME_COUNT || m == SRC_NONE || m == SCHEME_ORIGINAL || m == 1 || m == 9 || m == 10 || m == want) return;
+    /* hand-picked, No Sounds, or a scheme that isn't a theme's (Original, Field): left alone */
+    if (m >= SCHEME_COUNT || m == SRC_NONE || m == SCHEME_ORIGINAL || m == 10 || m == want) return;
     SchemeBase = want;
     ApplySchemeToMap(want, Map);
     DbgPrint("Sound: the %s scheme, with the theme\n", Schemes[want].Name);
@@ -632,11 +642,13 @@ static VOID ClickSounds(PSHWINDOW w, int id, LONG x, LONG y, BOOLEAN Dbl)
     else if (id == EL_TEST) PlayPending(SelEvent);
     else if (id == EL_SCHEME) {
         ULONG cur = MatchingScheme(Pending);
-        m[0] = (SH_MENU_ITEM){ "ApexOS 2011 Default", CMD_SCHEME + SCHEME_KIDSTOY, FALSE, cur == SCHEME_KIDSTOY, .Radio = TRUE };
-        m[1] = (SH_MENU_ITEM){ "Classic Y2K", CMD_SCHEME + SCHEME_FLUENT, FALSE, cur == SCHEME_FLUENT, .Radio = TRUE };
-        m[2] = (SH_MENU_ITEM){ "No Sounds", CMD_SCHEME + SRC_NONE, FALSE, cur == SRC_NONE, .Radio = TRUE };
+        static const UCHAR order[9] = { SCHEME_KIDSTOY, SCHEME_ARCHITECTURE, SCHEME_CHARACTERS, SCHEME_LANDSCAPES, SCHEME_NATURE,
+                                        SCHEME_SCENES, SCHEME_FLUENT, SRC_NONE };
+        ULONG k = 0;
+        for (ULONG i = 0; i < 8; i++)
+            m[k++] = (SH_MENU_ITEM){ Schemes[order[i]].Name, CMD_SCHEME + order[i], FALSE, cur == order[i], .Radio = TRUE };
         RECT r = SchemeRect(c);
-        ShShowPopupMenu(w, m, 3, r.left, r.bottom + 1);
+        ShShowPopupMenu(w, m, k, r.left, r.bottom + 1);
     } else if (id == EL_VOLUME) SetVolumeFromX(w, x);
     else if (id == EL_TRAY) { PendingTray = !PendingTray; ShTaskbar.Speaker = PendingTray; ShApplyTaskbar(); ShSaveSettings(); }
     else if (id == EL_DEVPROPS) ShOpenWindow(&DeviceManagerWindow);

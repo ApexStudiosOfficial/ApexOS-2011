@@ -90,9 +90,9 @@ $(B)/gen/bootfont.h: tools/mkbootfont.py
 	@mkdir -p $(dir $@)
 	$(PY) tools/mkbootfont.py $@
 
-$(B)/assets.stamp: tools/mkstartpage.py tools/mkwalls7.py tools/iconsets.py tools/w2kicons.py tools/xpicons.py tools/vistaicons.py tools/mkassets.py tools/mklogo.py tools/mkedwall.py tools/mksounds.py tools/mkschemes.py tools/mkwalls.py tools/mkmusic.py tools/oobemusic.py tools/assets/PIXEL.MP3 $(wildcard assets/wallpapers/*.jpg) $(wildcard assets/userpics/*.jpg) $(wildcard assets/pinball/*) $(wildcard assets/videos/*)
+$(B)/assets.stamp: tools/mkstartpage.py tools/mkschemes.py tools/mkwalls7.py tools/iconsets.py tools/w2kicons.py tools/xpicons.py tools/vistaicons.py tools/mkassets.py tools/mklogo.py tools/mkedwall.py tools/mksounds.py tools/mkschemes.py tools/mkwalls.py tools/mkmusic.py tools/oobemusic.py tools/assets/PIXEL.MP3 $(wildcard assets/wallpapers/*.jpg) $(wildcard assets/userpics/*.jpg) $(wildcard assets/pinball/*) $(wildcard assets/videos/*)
 	@mkdir -p $(B)/iso
-	rm -rf $(B)/iso/APEX/MEDIA/CALM $(B)/iso/APEX/MEDIA/RETRO
+	rm -rf $(addprefix $(B)/iso/APEX/MEDIA/,CALM RETRO APEX2008 AERO CLASSIC FIELD FLUENT METRO SEA SPACE)   # schemes ApexOS 2011 doesn't ship
 	$(PY) tools/mkassets.py $(B)/iso
 	$(PY) tools/mkedwall.py Full $(B)/iso/APEX/WEB
 	@# every edition's wallpaper on the Full disc, for Setup to install the one the key is for
