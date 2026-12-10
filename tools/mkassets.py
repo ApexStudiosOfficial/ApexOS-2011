@@ -1709,8 +1709,8 @@ def _cover(im, w, h):
 
 
 # the themes' pictures (assets/wallpapers, at most 1920x1080) -> \SystemRoot\WEB\<NAME>.JPG and THUMB<n>.AIM
-THEME_WALLS = ['AURORA', 'MEADOW', 'LAGOON', 'SUNSET', 'MIDNIGHT', 'FLUENT', 'FLUENT', 'METROL', 'METROD',
-               'LUNAB', 'LUNAG', 'LUNAS', None, 'ECO',        # in the order of ShThemes; None = Classic
+THEME_WALLS = ['LUMEN', 'PEAKS', 'LEAVES', 'SKYLINE', 'DUNES', 'FLUENT', 'FLUENT', 'METROL', 'METROD',
+               'LUNAB', 'LUNAG', 'LUNAS', None, 'PETALS',     # in the order of ShThemes; None = Classic
                '', '', '', '', '', '', '',                     # 15-21: Apex Plus's (on its disc)
                'METRO15L', 'METRO15D']                         # Milestone 29
 
@@ -1734,13 +1734,23 @@ def make_theme_wallpapers(web):
         arr = np.asarray(im).astype(np.float32) / 255
         save_apxi(np.concatenate([arr, np.ones((120, 160, 1), np.float32)], -1), out)
     # the boot screens' copy (a boot module, read before the picture codecs run): a BMP
-    _cover(Image.open(os.path.join(src, 'AURORA.jpg')).convert('RGB'), 1024, 768).save(os.path.join(web, 'AURORA.BMP'), format='BMP')
-    for old in ('MEADOW', 'LAGOON', 'SUNSET', 'MIDNIGHT', 'BLOOMD', 'BLOOML', 'METROL', 'METROD', 'LUNAB', 'LUNAG', 'LUNAS', 'CLASSIC'):
-        q = os.path.join(web, old + '.BMP')
-        if os.path.exists(q): os.remove(q)
+    _cover(Image.open(os.path.join(src, 'LUMEN.jpg')).convert('RGB'), 1024, 768).save(os.path.join(web, 'AURORA.BMP'), format='BMP')
+    for old in ('AURORA', 'MEADOW', 'LAGOON', 'SUNSET', 'MIDNIGHT', 'ECO', 'BLOOMD', 'BLOOML', 'METROL', 'METROD', 'LUNAB', 'LUNAG', 'LUNAS', 'CLASSIC'):
+        for ext in ('.BMP', '.JPG'):
+            if old == 'AURORA' and ext == '.BMP': continue      # the boot copy keeps its name (now ApexOS 2011's picture)
+            q = os.path.join(web, old + ext)
+            if os.path.exists(q): os.remove(q)
 
 
-def make_logon(path, W=2560, H=1600, seed=22):
+def make_logon(path):
+    """ApexOS 2011's Welcome screen background (tools/mkwalls7.py: calmer sky blue, arcs of light low down)"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import mkwalls7
+    img = mkwalls7.logon()
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(path, quality=92, optimize=True)
+
+
+def make_logon_2008(path, W=2560, H=1600, seed=22):
     from scipy.ndimage import gaussian_filter
     """the Welcome screen's background (Milestone 22), drawn for 16:10 and cropped to fit any screen:
     deep blue, a fan of soft light rays rising from below the middle, a glassy swoosh of light across
@@ -2041,9 +2051,9 @@ def make_user_pictures(root):
 def make_sample_pictures(out, web):
     """Sample Pictures for Photos and Paint: the wallpapers as JPEG and PNG, and an animated GIF"""
     os.makedirs(out, exist_ok=True)
-    for src, dst, fmt in (('AURORA.JPG', 'AURORA.JPG', 'JPEG'), ('MEADOW.JPG', 'MEADOW.JPG', 'JPEG'),
-                          ('LAGOON.JPG', 'LAGOON.PNG', 'PNG'), ('SUNSET.JPG', 'SUNSET.JPG', 'JPEG'),
-                          ('FLUENT.JPG', 'BLOOM.PNG', 'PNG'), ('ECO.JPG', 'HILLS.JPG', 'JPEG')):
+    for src, dst, fmt in (('LUMEN.JPG', 'LUMEN.JPG', 'JPEG'), ('PEAKS.JPG', 'LAKE.JPG', 'JPEG'),
+                          ('LEAVES.JPG', 'LEAVES.PNG', 'PNG'), ('DUNES.JPG', 'DUNES.JPG', 'JPEG'),
+                          ('SKYLINE.JPG', 'CITY.JPG', 'JPEG'), ('PETALS.JPG', 'FLOWERS.PNG', 'PNG')):
         p = os.path.join(web, src)
         if not os.path.exists(p): continue
         im = _cover(Image.open(p).convert('RGB'), 1024, 768)

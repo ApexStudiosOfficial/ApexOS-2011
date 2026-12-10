@@ -89,23 +89,23 @@ static VOID DrawGhost(PSURFACE s, PSHWINDOW w);
 
 /* ------------------------------------------------------------ themes */
 APX_THEME ShThemes[SH_THEME_COUNT] = {
-    /* ApexOS 2011, Vista's themes: ApexOS Basic first (the default: Aero's shapes, opaque, for any computer),
-       then Aero, from Apex26 - Aurora and its five colours - and ApexOS Classic. Aero is offered only when the
+    /* ApexOS 2011's themes: ApexOS Basic first (the default: Aero's shapes, opaque, for any computer),
+       then the six Aero themes - ApexOS 2011, Landscapes, Nature, Architecture, Scenes, Characters - and ApexOS Classic. Aero is offered only when the
        computer can show it (ShAeroCapable). Custom themes follow in the slots after them. */
-    { "ApexOS Basic", "Pale blue-grey windows and a black taskbar, for any computer", L"\\SystemRoot\\WEB\\AURORA.JPG", L"\\SystemRoot\\WEB\\THUMB1.AIM",
+    { "ApexOS Basic", "Pale blue-grey windows and a black taskbar, for any computer", L"\\SystemRoot\\WEB\\LUMEN.JPG", L"\\SystemRoot\\WEB\\THUMB1.AIM",
       { 186, 204, 228 }, { 12, 14, 18 }, { 40, 120, 215 }, STYLE_AERO, FALSE, .Basic = TRUE },
-    { "Aero Aurora", "Green and gold light curving out of the dark, behind clear glass", L"\\SystemRoot\\WEB\\AURORA.JPG", L"\\SystemRoot\\WEB\\THUMB1.AIM",
-      { 28, 104, 176 }, { 8, 10, 14 }, { 40, 120, 215 }, STYLE_AERO, FALSE },
-    { "Aero Meadow", "Bubbles, a ribbon of water and a green hill under a blue sky", L"\\SystemRoot\\WEB\\MEADOW.JPG", L"\\SystemRoot\\WEB\\THUMB2.AIM",
-      { 52, 138, 62 }, { 8, 10, 14 }, { 64, 150, 60 }, STYLE_AERO, FALSE },
-    { "Aero Lagoon", "Fish, bubbles and seagulls in turquoise water", L"\\SystemRoot\\WEB\\LAGOON.JPG", L"\\SystemRoot\\WEB\\THUMB3.AIM",
-      { 0, 124, 132 }, { 8, 10, 14 }, { 0, 140, 150 }, STYLE_AERO, FALSE },
-    { "Aero Sunset", "Sunflowers and a path through the grass at sunrise", L"\\SystemRoot\\WEB\\SUNSET.JPG", L"\\SystemRoot\\WEB\\THUMB4.AIM",
-      { 196, 100, 40 }, { 8, 10, 14 }, { 220, 110, 40 }, STYLE_AERO, FALSE },
-    { "Aero Midnight", "Stars and northern lights", L"\\SystemRoot\\WEB\\MIDNIGHT.JPG", L"\\SystemRoot\\WEB\\THUMB5.AIM",
-      { 72, 56, 136 }, { 8, 10, 14 }, { 112, 82, 204 }, STYLE_AERO, FALSE },
-    { "Aero Eco", "Green glass, a green world, leaves and white birds", L"\\SystemRoot\\WEB\\ECO.JPG", L"\\SystemRoot\\WEB\\THUMB14.AIM",
-      { 46, 150, 58 }, { 8, 10, 14 }, { 70, 170, 50 }, STYLE_AERO, FALSE },
+    { "ApexOS 2011", "Sky-blue glass, and ribbons of light across a deep blue", L"\\SystemRoot\\WEB\\LUMEN.JPG", L"\\SystemRoot\\WEB\\THUMB1.AIM",
+      { 96, 168, 232 }, { 8, 10, 14 }, { 40, 120, 215 }, STYLE_AERO, FALSE },
+    { "Landscapes", "Twilight glass, and mountains above a still lake at dawn", L"\\SystemRoot\\WEB\\PEAKS.JPG", L"\\SystemRoot\\WEB\\THUMB2.AIM",
+      { 120, 112, 176 }, { 8, 10, 14 }, { 104, 96, 190 }, STYLE_AERO, FALSE },
+    { "Nature", "Leaf-green glass, and leaves in soft sunlight", L"\\SystemRoot\\WEB\\LEAVES.JPG", L"\\SystemRoot\\WEB\\THUMB3.AIM",
+      { 72, 156, 64 }, { 8, 10, 14 }, { 64, 150, 60 }, STYLE_AERO, FALSE },
+    { "Architecture", "Violet glass, and glass towers against an evening sky", L"\\SystemRoot\\WEB\\SKYLINE.JPG", L"\\SystemRoot\\WEB\\THUMB4.AIM",
+      { 92, 76, 160 }, { 8, 10, 14 }, { 112, 82, 204 }, STYLE_AERO, FALSE },
+    { "Scenes", "Amber glass, and sand dunes under a warm sunset", L"\\SystemRoot\\WEB\\DUNES.JPG", L"\\SystemRoot\\WEB\\THUMB5.AIM",
+      { 214, 132, 64 }, { 8, 10, 14 }, { 220, 110, 40 }, STYLE_AERO, FALSE },
+    { "Characters", "Pink glass, and bright flowers and bubbles", L"\\SystemRoot\\WEB\\PETALS.JPG", L"\\SystemRoot\\WEB\\THUMB14.AIM",
+      { 226, 84, 128 }, { 8, 10, 14 }, { 214, 60, 110 }, STYLE_AERO, FALSE },
     { "ApexOS Classic", "Grey buttons and a blue title bar, as in earlier versions", NULL, L"\\SystemRoot\\WEB\\THUMB13.AIM",
       { 10, 36, 106 }, { 212, 208, 200 }, { 10, 36, 106 }, STYLE_CLASSIC, FALSE, .Background = 0xFF3A6EA5, .Look = LOOK_Y2K },
 };
