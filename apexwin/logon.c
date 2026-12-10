@@ -1004,7 +1004,7 @@ static VOID LogonPaintScreen(PSURFACE s, LONG W, LONG H)
         }
         RECT g = GoRect();
         BOOLEAN gh = Hot == LG_GO;
-        GdiRoundRect(s, g, 15, gh ? RGB(90, 230, 220) : RGB(30, 180, 180), gh ? RGB(20, 140, 160) : RGB(8, 100, 120));
+        GdiRoundRect(s, g, 15, gh ? RGB(110, 190, 255) : RGB(50, 140, 225), gh ? RGB(30, 110, 200) : RGB(14, 70, 150));   /* ApexOS 2011: blue, not 2008's teal */
         GdiRoundRect(s, MakeRect(g.left + 3, g.top + 2, g.right - g.left - 6, (g.bottom - g.top) / 2), 12, ARGB(120, 255, 255, 255), ARGB(10, 255, 255, 255));
         GdiRoundFrame(s, g, 15, ARGB(200, 220, 255, 255));
         Arrow(s, g, RGB(255, 255, 255));
@@ -1016,7 +1016,7 @@ static VOID LogonPaintScreen(PSURFACE s, LONG W, LONG H)
             RECT b = k ? RestartRect() : ShutRect();
             BOOLEAN hot = Hot == (k ? LG_RESTART : LG_SHUTDOWN);
             LONG r = (b.right - b.left) / 2;
-            GdiRoundRect(s, b, r, hot ? RGB(80, 200, 230) : RGB(30, 120, 160), hot ? RGB(10, 90, 130) : RGB(6, 50, 80));
+            GdiRoundRect(s, b, r, hot ? RGB(110, 190, 255) : RGB(40, 110, 190), hot ? RGB(30, 110, 200) : RGB(10, 50, 110));
             GdiRoundRect(s, MakeRect(b.left + 4, b.top + 2, b.right - b.left - 8, (b.bottom - b.top) / 2), r - 3, ARGB(110, 255, 255, 255), ARGB(5, 255, 255, 255));
             GdiRoundFrame(s, b, r, ARGB(170, 190, 235, 255));
             PowerGlyph(s, b, FALSE, k == 1);

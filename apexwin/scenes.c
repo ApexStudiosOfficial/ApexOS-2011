@@ -19,6 +19,7 @@
  * before any disk can be read, so nothing here loads a file.
  */
 #include "apxwin.h"
+PSURFACE ShLoadFillPicture(PCWSTR Path, LONG W, LONG H);   /* shell.c */
 
 static ULONG Mixc(ULONG A, ULONG B, ULONG T)             /* T 0..255 of B */
 {
@@ -36,6 +37,14 @@ static VOID Circle(PSURFACE s, LONG cx, LONG cy, LONG r, ULONG Top, ULONG Bottom
 /* ================================================================ Aero: Glasswater */
 static VOID AeroBack(PSURFACE s, LONG W, LONG H)
 {
+    /* ApexOS 2011: Windows 7's calmer Welcome screen - the picture drawn for it (tools/mkwalls7.py: sky blue,
+       arcs of light low down), filling the screen; 2008's ribbons and bubbles only if it can't be read */
+    PSURFACE pic = ShLoadFillPicture(L"\\SystemRoot\\WEB\\LOGON.JPG", W, H);
+    if (pic) {
+        GdiCopySurface(s, pic, MakeRect(0, 0, MIN(W, pic->Width), MIN(H, pic->Height)));
+        GdiFreeSurface(pic);
+        return;
+    }
     GDI_GRADIENT g = { 0 };
     g.Count = 3; g.Angle = 180;
     g.Color[0] = RGB(4, 14, 36); g.Color[1] = RGB(6, 48, 86); g.Color[2] = RGB(2, 32, 50);
