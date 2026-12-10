@@ -2172,6 +2172,11 @@ def main():
     make_bubble(p('APEX', 'SYSTEM32', 'BUBBLE.AIM'))
     make_theme_wallpapers(os.path.join(root, 'APEX', 'WEB'))
     make_logon(p('APEX', 'WEB', 'LOGON.JPG'))
+    # Apex Thundershock's start page header (tools/mkstartpage.py, drawn for ApexOS 2011)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import mkstartpage
+    _ts = mkstartpage.aero2008() if '2011' == '2008' else mkstartpage.metro2011()
+    Image.fromarray((np.clip(_ts, 0, 1) * 255 + 0.5).astype(np.uint8)).save(p('APEX', 'WEB', 'TSHOME.JPG'), quality=88, optimize=True)
     make_resize_cursors(os.path.join(root, 'APEX', 'CURSORS'))
     make_startup(p('APEX', 'MEDIA', 'STARTUP.WAV'))         # ApexOS Original's (the boot module's), stored at 22.05 kHz
     import mkschemes
