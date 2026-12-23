@@ -945,8 +945,11 @@ VOID ShApplyTheme(ULONG Index, BOOLEAN Animate)
     ShAppearance.StartCustom = FALSE;
     ShAppearance.WallSource = WS_THEME;
     ShSettings.Theme = Index;
+    if (Animate) {                              /* picked now (not at start): its family's sounds - */
+        ShSoundsForTheme(Index);
+        ShPlaySound(SND_LOGON);                 /* ApexOS 2011: and its logon sound plays as the picture changes */
+    }
     InstallWallpaper(ShLoadWallpaper(Index), Animate);
-    if (Animate) ShSoundsForTheme(Index);       /* picked now (not at start): its family's sounds */
     DbgPrint("Shell: theme \"%s\"\n", ShThemes[Index].Name);
 }
 
