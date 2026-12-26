@@ -152,7 +152,7 @@ static const char StartPage[] =                /* ApexOS 2011: the start page - 
     "<a href='http://info.cern.ch/hypertext/WWW/TheProject.html'><b>The First Web Site</b><br>Where it all began.</a>"
     "</div>"
     "</div><div class=side>"
-    "<div class=glass><h3>Welcome to ApexOS 2011</h3>Apex Thundershock 7 is ready. Type an address in the Address bar, or search the Web above.</div>"
+    "<div class=glass><h3>Welcome to ApexOS 2011</h3>Apex Thundershock 4 is ready. Type an address in the Address bar, or search the Web above.</div>"
     "<div class=glass><h3>Tips</h3>Ctrl+T opens a new tab.<br>F5 refreshes a page.<br>Alt+Left goes back.<br>Ctrl+L types an address.</div>"
     "</div></div>"
     "</div>"
@@ -2188,13 +2188,7 @@ static VOID MenuCommand(PSHWINDOW w, int Cmd)
     case CMD_HOME: Navigate(HOME_URL, NULL, 0); ShInvalidateWindow(w); return;
     case CMD_LIVEBAR: LiveHidden = !LiveHidden; LiveSave(); DoLayout(TRUE); ShInvalidateWindow(w); return;
     case CMD_OPTIONS: ShOpenWindow(&BrowserOptionsWindow); return;
-    case CMD_ABOUT: {
-        static PCSTR const ok[] = { "OK" };
-        ShMessageBox(w, "About " APP_NAME, APP_NAME "\nThe web browser of ApexOS 2011 (Apex Browser until Milestone 30)\n\n"
-                     "Tabs, CSS flex and grid, calc(), gradients and shadows, JavaScript, and secure sites over TLS 1.2.",
-                     MB_ICON_INFO, ok, 1, 0, 0, NULL, NULL);
-        return;
-    }
+    case CMD_ABOUT: TsShowAbout(w, 4); return;      /* this version's About box, dressed for its year */
     }
     if (Cmd >= CMD_ENGINE + 10 && Cmd < CMD_ENGINE + 10 + (int)ARRAYSIZE(Engines)) {      /* Favorites: the site's front page */
         CHAR u[HTTP_URL_MAX];
